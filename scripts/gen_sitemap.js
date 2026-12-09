@@ -45,6 +45,7 @@ const PRIORITIES = {
     'grove_range.html':        { freq: 'monthly', pri: 0.7 },
     'grove_survivor.html':     { freq: 'monthly', pri: 0.7 },
     'dafy_whale_tank.html':    { freq: 'monthly', pri: 0.8 },
+    'minimax_octopus.html':     { freq: 'monthly', pri: 0.7 },
     'pelican.html':            { freq: 'monthly', pri: 0.7 },
     'services.html':           { freq: 'monthly', pri: 0.7 },
 };

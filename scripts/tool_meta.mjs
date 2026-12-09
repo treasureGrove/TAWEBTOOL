@@ -303,6 +303,14 @@ export const TOOL_META = {
     name: '鹈鹕骑行',
     pitch: '黄金时刻的海岸骑行',
     local: false
+  },
+  'minimax_octopus.html': {
+    title: '海螺小姐骑章鱼｜MiniMax Q 版 3D 互动页 - TA工具箱',
+    description:
+      '按 MiniMax Q 版人设图建模的 3D 互动页：海螺小姐骑着章鱼在海底游动，可切换三视图与人设图对照。',
+    name: '海螺小姐骑章鱼',
+    pitch: 'MiniMax Q 版人设 3D 互动页',
+    local: false
   }
 };
 

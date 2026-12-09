@@ -1,0 +1,78 @@
+<!-- 《海螺小姐骑章鱼》游戏页；游戏本体在 panel 窗口内嵌呈现 -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="按 MiniMax Q 版人设图建模的 3D 互动页：海螺小姐骑着章鱼在海底游动，可切换三视图与人设图对照。">
+    <meta name="keywords" content="海螺小姐,海螺小姐骑章鱼,章鱼,骑章鱼,MiniMax,Q版,人设图,三视图,3D,three.js,程序化生成,海底,小游戏,TA工具箱,游戏,minimax-m4,AI 制作,AI 生成">
+    <meta name="author" content="宝藏小树林">
+    <meta name="generator" content="minimax-m4">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://tools.treasuregrove.art/tools_html/minimax_octopus.html">
+
+    <meta property="og:title" content="海螺小姐骑章鱼｜MiniMax Q 版 3D 互动页">
+    <meta property="og:description" content="按 MiniMax Q 版人设图建模的 3D 互动页：海螺小姐骑着章鱼在海底游动，可切换三视图与人设图对照。">
+    <meta property="og:url" content="https://tools.treasuregrove.art/tools_html/minimax_octopus.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="TA工具箱">
+    <meta property="og:image" content="https://tools.treasuregrove.art/assets/images/og/tool/minimax_octopus-1200x630.png?v=20261209-tool">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="TA工具箱 · 技术美术在线工具箱">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://tools.treasuregrove.art/assets/images/og/tool/minimax_octopus-1200x630.png?v=20261209-tool">
+    <meta name="twitter:title" content="海螺小姐骑章鱼｜MiniMax Q 版 3D 互动页">
+    <meta name="twitter:description" content="按 MiniMax Q 版人设图建模的 3D 互动页：海螺小姐骑着章鱼在海底游动，可切换三视图与人设图对照。">
+
+    <title>海螺小姐骑章鱼｜MiniMax Q 版 3D 互动页 - TA工具箱</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/style.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/minimax_octopus.css">
+
+    <link rel="shortcut icon" href="/favicon.ico">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="48x48" href="../assets/images/icon/favicon-48x48.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="../assets/images/icon/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="144x144" href="../assets/images/icon/favicon-144x144.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../assets/images/icon/apple-touch-icon.png">
+</head>
+
+<body>
+    <script src="../js/menu.js?v=20261209-minimax-octopus" defer></script>
+    <div id="main_bg"></div>
+    <div class="left_menu"></div>
+    <div class="top_search"><input type="text" placeholder="搜索"></div>
+
+    <div id="panel" class="minimax-octopus-panel">
+        <iframe class="minimax-octopus-frame" src="../games/minimax-octopus/" title="海螺小姐骑章鱼 · MiniMax Q 版 3D 互动页（由 minimax-m4 制作）" allow="fullscreen; autoplay" allowfullscreen loading="eager"></iframe>
+        <div class="minimax-octopus-fallback" id="minimaxOctopusFallback" hidden>
+            <h1>海螺小姐骑章鱼暂不可用</h1>
+            <p>当前浏览器没有可用的 WebGL，无法运行这个 3D 场景。请换用支持 WebGL 的浏览器（桌面 Chrome / Edge / Firefox / Safari 均可），或回到工具箱选择其它工具。</p>
+            <p><a class="minimax-octopus-home-link" href="../index.html">← 返回 TA工具箱</a></p>
+        </div>
+        <p class="minimax-octopus-credit">本作《海螺小姐骑章鱼》由 minimax-m4 制作，按 MiniMax Q 版人设图程序化建模，收录于 TA工具箱游戏页。</p>
+    </div>
+
+    <script>
+        // 没有 WebGL 时移除 iframe：避免无谓地下载并初始化整包 3D 场景，改为给出明确提示。
+        (function () {
+            function webglSupported() {
+                try {
+                    var canvas = document.createElement('canvas');
+                    return Boolean(window.WebGLRenderingContext && (canvas.getContext('webgl2') || canvas.getContext('webgl')));
+                } catch (error) { return false; }
+            }
+            if (webglSupported()) return;
+            var frame = document.querySelector('.minimax-octopus-frame');
+            if (frame && frame.parentNode) frame.parentNode.removeChild(frame);
+            var fallback = document.getElementById('minimaxOctopusFallback');
+            if (fallback) fallback.hidden = false;
+        })();
+    </script>
+</body>
+
+</html>

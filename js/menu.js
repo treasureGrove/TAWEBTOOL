@@ -33,6 +33,7 @@ var MENU_DATA = [
         { label: '小树林尸潮', href: 'grove_range.html', keywords: ['FPS', '射击', '僵尸', '尸潮', '小游戏', 'game', 'shooter', '波次', '排行', '最高分', 'three', '3D射击', '爆头', '小树林'] },
         { label: '单目幸存者', href: 'grove_survivor.html', keywords: ['幸存者', '弹幕', '生存', '自动射击', 'roguelike', 'vampire', '俯视角', '小游戏', '升级', '排行'] },
         { label: '鹈鹕骑行', href: 'pelican.html', keywords: ['鹈鹕', '鹈鹕骑自行车', '骑自行车', 'pelican', 'on a bicycle', 'bicycle', '自行车', '海岸', '黄金时刻', '程序化生成', 'three.js', '3D', '风景', '治愈', '小游戏', '游戏', 'Claude Sonnet 5.5', 'Claude Sonnet5.5', 'claude sonnet 5.5', 'sonnet 5.5', 'claude', 'sonnet', 'AI制作', 'AI生成'] },
+        { label: '海螺小姐骑章鱼', href: 'minimax_octopus.html', keywords: ['海螺小姐', '海螺', '章鱼', '骑章鱼', 'MiniMax', 'Q版', '人设图', '三视图', '3D', 'three.js', '程序化生成', '海底', '小游戏', '游戏', 'minimax-m4', 'AI制作', 'AI生成'] },
         { label: '大肥鱼开坦克', href: 'dafy_whale_tank.html', keywords: ['大肥鱼', '鲸鱼娘', '鲸鱼', '坦克', '坦克大战', '3D 坦克', '小游戏', '游戏', 'three.js', '白饭号', '星空甲板', '避弹', '波次', '射击', 'DeepSeek', 'AI 制作', 'dafy', 'whale', 'tank'] },
     ]},
     { name: '游戏工具', icon: 'icon-ta', items: [

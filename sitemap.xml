@@ -112,6 +112,11 @@
         <priority>0.7</priority>
     </url>
     <url>
+        <loc>https://tools.treasuregrove.art/tools_html/minimax_octopus.html</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
         <loc>https://tools.treasuregrove.art/tools_html/model_previewer.html</loc>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>

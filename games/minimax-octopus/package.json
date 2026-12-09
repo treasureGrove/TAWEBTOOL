@@ -1,0 +1,16 @@
+{
+  "name": "minimax-octopus",
+  "version": "1.0.0",
+  "private": true,
+  "description": "海螺小姐骑章鱼 —— MiniMax Q 版人设的 3D 互动页（单文件 HTML）",
+  "type": "module",
+  "scripts": {
+    "assets": "python tools/make_assets.py",
+    "build": "node build.mjs",
+    "serve": "python -m http.server 8765"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  }
+}

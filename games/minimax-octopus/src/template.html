@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>海螺小姐骑章鱼 · MiniMax Q版 3D</title>
+<meta name="description" content="按 MiniMax Q 版人设图建模的 3D 互动页：海螺小姐骑着章鱼在海底游动，可切换三视图与人设图对照。">
+<link rel="canonical" href="https://tools.treasuregrove.art/games/minimax-octopus/">
+<meta name="description" content="按 MiniMax Q 版人设图建模的 3D 互动页：海螺小姐骑着章鱼在海底游动。">
+<style>
+  :root {
+    --ink: #4b1f26;
+    --pink: #f0668a;
+    --coral: #f59a8a;
+    --card: rgba(255, 255, 255, 0.84);
+    --shadow: 0 6px 22px rgba(8, 50, 84, 0.22);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: #3aa7cf; color: var(--ink);
+    font-family: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body.studio { background: #fdfbf7; }
+  #stage { position: fixed; inset: 0; }
+  #stage canvas { display: block; touch-action: none; }
+  .no-ui .title, .no-ui .hud, .no-ui .hint, .no-ui .ref { display: none !important; }
+
+  .title {
+    position: fixed; left: 22px; top: 16px; pointer-events: none;
+    color: #fff; text-shadow: 0 2px 10px rgba(8, 60, 100, 0.45);
+  }
+  .title h1 { margin: 0; font-size: 26px; letter-spacing: 2px; font-weight: 800; }
+  .title p { margin: 4px 0 0; font-size: 13px; opacity: 0.92; letter-spacing: 1px; }
+  body.studio .title { color: var(--ink); text-shadow: none; }
+
+  .hud {
+    position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+    width: min(96vw, 940px); pointer-events: none;
+  }
+  .group {
+    display: flex; gap: 4px; padding: 4px; border-radius: 999px;
+    background: var(--card); box-shadow: var(--shadow);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    pointer-events: auto;
+  }
+  button {
+    font: inherit; font-size: 14px; font-weight: 600; color: var(--ink);
+    height: 34px; padding: 0 14px; border: 0; border-radius: 999px;
+    background: transparent; cursor: pointer; white-space: nowrap;
+    transition: background 0.18s, color 0.18s, transform 0.12s;
+  }
+  button:hover { background: rgba(240, 102, 138, 0.14); }
+  button:active { transform: scale(0.95); }
+  button.on { background: linear-gradient(135deg, var(--pink), var(--coral)); color: #fff; }
+  button:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  #actions button { color: #c2335e; }
+  #actions button:active { background: linear-gradient(135deg, var(--pink), var(--coral)); color: #fff; }
+
+  .hint {
+    position: fixed; left: 50%; bottom: 72px; transform: translateX(-50%); white-space: nowrap;
+    font-size: 12px; color: #fff; opacity: 0.85;
+    text-shadow: 0 1px 6px rgba(8, 60, 100, 0.6); pointer-events: none;
+  }
+  body.studio .hint { color: var(--ink); text-shadow: none; opacity: 0.6; }
+
+  .ref {
+    position: fixed; right: 18px; top: 16px; width: min(360px, 44vw);
+    background: var(--card); border-radius: 18px; box-shadow: var(--shadow);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    padding: 10px 10px 12px; font-size: 12px; line-height: 1.6;
+  }
+  .ref[hidden] { display: none; }
+  .ref-head { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 13px; padding: 0 2px 6px; }
+  .ref-head button { height: 26px; width: 26px; padding: 0; font-size: 18px; line-height: 1; }
+  .ref img { display: block; width: 100%; height: auto; border-radius: 12px; background: #fff; }
+  .ref p { margin: 8px 4px 0; opacity: 0.8; }
+
+  .loading, .fallback {
+    position: fixed; inset: 0; display: grid; place-items: center; text-align: center;
+    color: #fff; font-size: 16px; letter-spacing: 2px; pointer-events: none;
+  }
+  .fallback { background: #3aa7cf; padding: 24px; pointer-events: auto; line-height: 2; }
+  .fallback[hidden], .loading[hidden] { display: none; }
+
+  @media (max-width: 1040px) {
+    .hint { display: none; }
+  }
+  @media (max-width: 720px) {
+    .title h1 { font-size: 20px; }
+    .title p { font-size: 12px; }
+    button { height: 32px; padding: 0 10px; font-size: 13px; }
+    .hint { display: none; }
+    .ref { left: 12px; right: 12px; width: auto; top: 64px; }
+  }
+  @media (max-height: 520px) {
+    .title p { display: none; }
+    .ref { width: min(300px, 38vw); }
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<header class="title">
+  <h1>海螺小姐骑章鱼</h1>
+  <p>MiniMax Q 版人设 · 3D 互动页</p>
+</header>
+
+<aside class="ref" id="ref" hidden>
+  <div class="ref-head">
+    <span>MiniMax 人设图（Q 版）</span>
+    <button id="ref-close" aria-label="关闭人设图">×</button>
+  </div>
+  <img id="ref-img" alt="MiniMax Q 版人设图：正面、侧面、背面三视图">
+  <p>3D 模型按这张三视图建模：贝雷帽与声波帽徽、橙粉渐变短发、格纹镶边外套、斜挎包、录音笔和海螺耳坠。</p>
+</aside>
+
+<div class="hud" id="hud">
+  <div class="group" role="group" aria-label="模式">
+    <button data-mode="ride" class="on">骑行</button>
+    <button data-mode="studio">三视图</button>
+  </div>
+  <div class="group" role="group" aria-label="视角">
+    <button data-view="front">正面</button>
+    <button data-view="side">侧面</button>
+    <button data-view="back">背面</button>
+  </div>
+  <div class="group">
+    <button id="btn-expr">表情：微笑</button>
+    <button id="btn-theme">章鱼：珊瑚粉</button>
+  </div>
+  <div class="group" id="actions">
+    <button id="btn-dash">冲刺</button>
+    <button id="btn-jump">跳跃</button>
+    <button id="btn-ink">喷墨</button>
+  </div>
+  <div class="group">
+    <button id="btn-rotate" aria-pressed="false">自动旋转</button>
+    <button id="btn-ref" aria-pressed="false">人设图</button>
+  </div>
+</div>
+
+<div class="hint">拖动旋转 · 滚轮缩放 · 空格冲刺 · J 跳跃 · I 喷墨 · E 表情</div>
+<div class="loading" id="loading">加载中…</div>
+<div class="fallback" id="fallback" hidden>
+  <div>当前浏览器无法创建 WebGL 画面。<br>请换用新版 Chrome / Edge / Safari，或在浏览器设置里打开硬件加速后重试。</div>
+</div>
+
+<script>
+/*__APP_JS__*/
+</script>
+</body>
+</html>
