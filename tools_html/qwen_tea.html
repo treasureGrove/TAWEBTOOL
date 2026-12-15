@@ -1,0 +1,76 @@
+<!-- 由 LoliCode（qwen4-max）制作的《千问大小姐 · 煮茶》页；场景本体在 panel 窗口内嵌呈现 -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="千问大小姐在暮色庭院里煮茶：扇火、斟茶、品茶全程动画，纯程序化 3D 场景，零外部模型与贴图，支持鼠标与触屏环视。">
+    <meta name="keywords" content="千问大小姐,千问,煮茶,Qwen,3D,three.js,程序化生成,茶室,庭院,治愈,小游戏,TA工具箱,游戏,qwen4-max,LoliCode,AI制作,AI生成">
+    <meta name="author" content="宝藏小树林">
+    <meta name="generator" content="qwen4-max">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://tools.treasuregrove.art/tools_html/qwen_tea.html">
+
+    <meta property="og:title" content="千问大小姐 · 煮茶｜3D 庭院煮茶场景">
+    <meta property="og:description" content="千问大小姐在暮色庭院里煮茶：扇火、斟茶、品茶全程动画，纯程序化 3D 场景，支持鼠标与触屏环视。">
+    <meta property="og:url" content="https://tools.treasuregrove.art/tools_html/qwen_tea.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="TA工具箱">
+    <meta property="og:image" content="https://tools.treasuregrove.art/assets/images/og/site-cover-1200x630.jpg?v=20260930-brand">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="TA工具箱 · 技术美术在线工具箱">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://tools.treasuregrove.art/assets/images/og/site-cover-1200x630.jpg?v=20260930-brand">
+    <meta name="twitter:title" content="千问大小姐 · 煮茶｜3D 庭院煮茶场景">
+    <meta name="twitter:description" content="千问大小姐在暮色庭院里煮茶：扇火、斟茶、品茶全程动画，纯程序化 3D 场景，支持鼠标与触屏环视。">
+
+    <title>千问大小姐 · 煮茶｜3D 庭院煮茶场景 - TA工具箱</title>
+    <link rel="stylesheet" href="../css/common.css">
+    <link rel="stylesheet" href="../css/qwen_tea.css">
+
+    <link rel="shortcut icon" href="/favicon.ico">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="icon" type="image/png" sizes="48x48" href="../assets/images/icon/favicon-48x48.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="../assets/images/icon/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="144x144" href="../assets/images/icon/favicon-144x144.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../assets/images/icon/apple-touch-icon.png">
+</head>
+
+<body>
+    <script src="../js/menu.js?v=20261202-qwentea" defer></script>
+    <div id="main_bg"></div>
+    <div class="left_menu"></div>
+    <div class="top_search"><input type="text" placeholder="搜索"></div>
+
+    <div id="panel" class="qwen-tea-panel">
+        <iframe class="qwen-tea-frame" src="../games/qwen-tea/" title="千问大小姐 · 煮茶（由 LoliCode / qwen4-max 制作）" allow="fullscreen; autoplay" allowfullscreen loading="eager"></iframe>
+        <div class="qwen-tea-fallback" id="qwenTeaFallback" hidden>
+            <h1>煮茶场景暂不可用</h1>
+            <p>当前浏览器没有可用的 WebGL，无法运行这个程序化 3D 场景。请换用支持 WebGL 的浏览器（桌面 Chrome / Edge / Firefox / Safari 均可），或回到工具箱选择其它工具。</p>
+            <p><a class="qwen-tea-home-link" href="../index.html">← 返回 TA工具箱</a></p>
+        </div>
+        <p class="qwen-tea-credit">本作《千问大小姐 · 煮茶》由 LoliCode（qwen4-max）制作，three.js 实时 3D 渲染，场景贴图与音效全部程序化生成，收录于 TA工具箱游戏页。</p>
+    </div>
+
+    <script>
+        // 没有 WebGL 时移除 iframe：避免无谓地下载并初始化整包 3D 场景，改为给出明确提示。
+        (function () {
+            function webglSupported() {
+                try {
+                    var canvas = document.createElement('canvas');
+                    return Boolean(window.WebGLRenderingContext && (canvas.getContext('webgl2') || canvas.getContext('webgl')));
+                } catch (error) { return false; }
+            }
+            if (webglSupported()) return;
+            var frame = document.querySelector('.qwen-tea-frame');
+            if (frame && frame.parentNode) frame.parentNode.removeChild(frame);
+            var fallback = document.getElementById('qwenTeaFallback');
+            if (fallback) fallback.hidden = false;
+        })();
+    </script>
+</body>
+
+</html>

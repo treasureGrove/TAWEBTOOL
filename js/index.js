@@ -21,6 +21,7 @@
         'minimax_octopus.html': 'MiniMax Q 版人设 3D · minimax-m4 制作',
         'resident_evil.html': '3D 警局走廊 · 实时体积光影',
         'pelican.html': '程序化海岸骑行 · Claude Sonnet 5.5 制作',
+        'qwen_tea.html': '3D 庭院煮茶 · qwen4-max 制作',
         'spring-ride.html': '樱花小路上的 3D 骑行 · 跟拍与自由环视',
         'sprite_sheet_packer.html': '序列帧图集打包',
         'shader_library.html': '常用 Shader 函数速查',

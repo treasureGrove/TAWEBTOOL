@@ -37,6 +37,7 @@ var MENU_DATA = [
         { label: '海螺小姐骑章鱼', href: 'minimax_octopus.html', keywords: ['海螺小姐', '海螺', '章鱼', '骑章鱼', 'MiniMax', 'Q版', '人设图', '三视图', '3D', 'three.js', '程序化生成', '海底', '小游戏', '游戏', 'minimax-m4', 'AI制作', 'AI生成'] },
         { label: '大肥鱼开坦克', href: 'dafy_whale_tank.html', keywords: ['大肥鱼', '鲸鱼娘', '鲸鱼', '坦克', '坦克大战', '3D 坦克', '小游戏', '游戏', 'three.js', '白饭号', '星空甲板', '避弹', '波次', '射击', 'DeepSeek', 'AI 制作', 'dafy', 'whale', 'tank'] },
         { label: '生化危机 · 东翼封锁区', href: 'resident_evil.html', keywords: ['生化危机', 'Resident Evil', '3D', '恐怖', '惊悚', '警局', '走廊', '隔离门', '存档点', '打字机', '绿色草药', '血字', 'three.js', 'WebGL', '实时渲染', '体积光', '程序化生成', '场景', '小游戏', '游戏', 'MiniMax', 'AI制作', 'AI生成'] },
+        { label: '千问大小姐煮茶', href: 'qwen_tea.html', keywords: ['千问', '千问大小姐', '煮茶', 'Qwen', 'qwen', '茶', '茶道', '3D', 'three.js', '程序化生成', '庭院', '暮色', '月夜', '治愈', '风景', '小游戏', '游戏', 'qwen4-max', 'LoliCode', 'AI制作', 'AI生成'] },
     ]},
     { name: '游戏工具', icon: 'icon-ta', items: [
         { label: '图集打包工具', href: 'sprite_sheet_packer.html', keywords: ['Sprite', 'Atlas', '图集', '序列帧', 'UI图集', 'spritesheet', 'pack', '贴图集', '合并', 'sprite sheet', '帧动画'] },

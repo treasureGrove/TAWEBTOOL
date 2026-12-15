@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>零号收容 · 第一人称生存恐怖原型</title>
+<meta name="description" content="致敬《生化危机》的第一人称生存恐怖网页原型：手电筒视野、靠声音追猎的怪物、三份收容样本与一道逃生闸门。">
+<meta name="robots" content="noindex, nofollow">
+<!-- 分享预览：没有图片素材，所以只给文字卡片（标题 + 描述） -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="零号收容 · 第一人称生存恐怖原型">
+<meta property="og:description" content="熄灯的收容站里找齐 3 份样本，然后跑出去——它靠听，不靠看。零依赖网页原型，全部素材由代码生成。">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#04060a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    --ink:#d7e3db;
+    --dim:#7e8f88;
+    --line:rgba(160,200,180,.22);
+    --danger:#d8534a;
+    --glow:#8ef0c4;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:#04060a;color:var(--ink);overflow:hidden;
+    font-family:"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  #stage{position:fixed;inset:0;overflow:hidden;background:#000;cursor:crosshair}
+  #frame{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden}
+  canvas#view{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+
+  /* ---------- HUD ---------- */
+  #hud{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s ease;font-variant-numeric:tabular-nums}
+  #hud.on{opacity:1}
+  .topbar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:18px 22px;gap:16px}
+  .meters{display:flex;flex-direction:column;gap:9px;min-width:210px}
+  .meter{display:flex;align-items:center;gap:9px;font-size:11px;letter-spacing:.16em;color:var(--dim)}
+  .meter .track{position:relative;flex:1;height:5px;background:rgba(255,255,255,.08);overflow:hidden;border-radius:2px}
+  .meter .track b{position:absolute;inset:0 auto 0 0;width:100%;background:linear-gradient(90deg,#7fdcb0,#c9f4dd);transition:width .18s ease,background .3s}
+  .meter.stam b{background:linear-gradient(90deg,#5f9fd6,#9ed8f5)}
+  .meter.low b{background:linear-gradient(90deg,#8e2b25,#e2604f)}
+  .meter.torchmeter{align-items:center}
+  .meter .lamp{
+    font-style:normal;font-size:9.5px;letter-spacing:.2em;padding:1px 7px;border-radius:2px;
+    color:#0b1a15;background:var(--glow);transition:background .2s,color .2s;
+  }
+  .meter.torchmeter.off .lamp{color:#8d9a95;background:rgba(255,255,255,.09)}
+  .gear{display:flex;gap:8px;align-items:flex-start}
+  .chip{
+    min-width:66px;padding:6px 10px 7px;border:1px solid var(--line);background:rgba(6,12,14,.55);
+    backdrop-filter:blur(3px);text-align:center;border-radius:3px;
+  }
+  .chip b{display:block;font-size:19px;font-weight:600;letter-spacing:.04em;line-height:1.15}
+  .chip span{display:block;font-size:10px;letter-spacing:.18em;color:var(--dim);margin-top:2px}
+  .chip.samp{border-color:rgba(142,240,196,.34)}
+  .chip.samp b{color:var(--glow)}
+
+  #obj{
+    position:absolute;left:50%;transform:translateX(-50%);top:18px;
+    font-size:11px;letter-spacing:.2em;color:var(--dim);text-align:center;white-space:nowrap;
+  }
+  #obj b{color:var(--glow);font-weight:600}
+  #sigwrap{
+    position:absolute;left:50%;transform:translateX(-50%);bottom:64px;width:190px;text-align:center;
+    opacity:.72;transition:opacity .3s;
+  }
+  #sigwrap.hot{opacity:1}
+  #sigwrap span{display:block;font-size:9.5px;letter-spacing:.26em;color:var(--dim);margin-bottom:5px}
+  #sigwrap em{
+    display:block;margin-top:5px;font-style:normal;font-size:12px;line-height:1;
+    letter-spacing:.2em;color:var(--glow);opacity:.85;
+  }
+  #sigwrap i{display:block;height:3px;background:rgba(255,255,255,.1)}
+  #sigwrap i b{display:block;height:100%;width:0%;background:var(--glow);transition:width .25s ease}
+
+  #cross{
+    position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;
+    border-radius:50%;background:rgba(230,245,235,.55);box-shadow:0 0 6px rgba(140,240,200,.5);
+    transition:transform .08s;
+  }
+  #cross.kick{transform:scale(2.4)}
+  #stance{
+    position:absolute;left:50%;top:calc(50% + 24px);transform:translateX(-50%);
+    font-size:9.5px;letter-spacing:.28em;color:var(--glow);opacity:0;
+    transition:opacity .2s ease;white-space:nowrap;
+  }
+  #hud.crouch #stance{opacity:.7}
+  #msg{
+    position:absolute;left:50%;bottom:118px;transform:translateX(-50%);
+    max-width:min(86vw,760px);text-align:center;font-size:15px;letter-spacing:.06em;
+    color:#e8f3ec;text-shadow:0 2px 14px #000,0 0 2px #000;
+    opacity:0;transition:opacity .35s ease;
+  }
+  #msg.on{opacity:1}
+  #msg .dir{color:var(--glow);font-size:12px;letter-spacing:.2em;display:block;margin-bottom:4px}
+  #hint{
+    position:absolute;left:50%;bottom:86px;transform:translateX(-50%);
+    font-size:12px;letter-spacing:.16em;color:var(--glow);opacity:0;transition:opacity .25s;white-space:nowrap;
+  }
+  #hint.on{opacity:.95}
+  #keys{
+    position:absolute;left:50%;bottom:34px;transform:translateX(-50%);
+    font-size:10.5px;letter-spacing:.13em;color:rgba(140,160,155,.6);white-space:nowrap;
+  }
+  #plate{
+    position:absolute;left:22px;bottom:16px;font-size:10px;letter-spacing:.22em;color:rgba(130,150,145,.45);
+  }
+  #dbg{
+    position:absolute;right:22px;bottom:16px;display:none;white-space:pre;
+    font:10px/1.55 ui-monospace,monospace;color:#9fe8c6;opacity:.72;text-align:right;
+  }
+
+  /* ---------- 触屏 ---------- */
+  #touch{position:absolute;inset:0;pointer-events:none;z-index:3}
+  #lookzone{
+    position:absolute;right:0;top:0;width:58%;height:74%;
+    pointer-events:auto;touch-action:none;
+  }
+  #stick{
+    position:absolute;left:18px;bottom:20px;width:118px;height:118px;border-radius:50%;
+    border:1px solid rgba(160,220,195,.26);background:rgba(8,18,16,.34);
+    pointer-events:auto;touch-action:none;
+  }
+  #stick i{
+    position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;
+    background:rgba(142,240,196,.20);border:1px solid rgba(142,240,196,.55);
+    transition:transform .06s linear;
+  }
+  .tbpad{
+    position:absolute;right:14px;bottom:20px;display:grid;grid-template-columns:repeat(3,56px);gap:7px;
+    pointer-events:auto;
+  }
+  /* 暂停按钮独占一行：触屏没有 Esc，否则手机用户无法暂停/退出 */
+  .tb.tbpause{grid-column:1 / -1;padding:9px 0;font-size:11px;opacity:.82}
+  .tb{
+    font:12px/1 inherit;letter-spacing:.12em;padding:13px 0;border-radius:6px;cursor:pointer;
+    background:rgba(9,20,18,.58);color:#cfe6dc;border:1px solid rgba(160,220,195,.28);
+  }
+  .tb.on{background:rgba(142,240,196,.26);color:#04120d;border-color:rgba(142,240,196,.6)}
+  .tb:active{transform:scale(.96)}
+
+  #rotate{
+    position:absolute;left:50%;top:34%;transform:translateX(-50%);display:none;
+    font-size:9.5px;letter-spacing:.24em;color:rgba(200,230,215,.5);
+    white-space:nowrap;pointer-events:none;
+  }
+  body.portrait #rotate{display:block}
+  body.touch #keys{display:none}
+  body.touch #plate{display:none}
+  /* 触屏时把底部文字抬到按钮上方 */
+  body.touch #sigwrap{bottom:150px}
+  body.touch #hint{bottom:174px;font-size:10px;letter-spacing:.08em}
+  body.touch #msg{bottom:222px}
+  #hurt{
+    position:absolute;inset:0;pointer-events:none;opacity:0;
+    background:radial-gradient(ellipse at 50% 50%,rgba(120,10,10,0) 38%,rgba(150,18,12,.72) 100%);
+    transition:opacity .45s ease;
+  }
+  #hurtside{
+    position:absolute;inset:0;pointer-events:none;opacity:0;transform-origin:50% 50%;
+    background:linear-gradient(90deg,rgba(178,24,16,.82),rgba(178,24,16,0) 58%);
+  }
+  #hurtside.flash{animation:hurtflash .55s ease-out}
+  @keyframes hurtflash{0%{opacity:1}100%{opacity:0}}
+  #whiteout{
+    position:absolute;inset:0;pointer-events:none;opacity:0;background:#eaf3ec;transition:opacity .5s ease;
+  }
+
+  /* ---------- 遮罩层 ---------- */
+  #overlay{
+    position:absolute;inset:0;display:none;place-items:center;
+    background:
+      radial-gradient(ellipse at 50% 42%,rgba(12,26,24,.55),rgba(3,6,8,.94) 62%),
+      linear-gradient(180deg,rgba(3,6,8,.92),rgba(3,6,8,.98));
+    backdrop-filter:blur(2px);z-index:5;
+  }
+  #overlay.on{display:grid}
+  .panel{
+    width:min(680px,88vw);max-height:88vh;overflow-y:auto;overflow-x:hidden;padding:34px 36px 30px;
+    border:1px solid var(--line);background:rgba(7,13,15,.72);
+    box-shadow:0 30px 90px rgba(0,0,0,.7),inset 0 0 90px rgba(20,60,50,.16);
+    position:relative;
+  }
+  .panel::before,.panel::after{
+    content:"";position:absolute;width:12px;height:12px;border:1px solid var(--glow);opacity:.55;
+  }
+  .panel::before{left:-1px;top:-1px;border-right:0;border-bottom:0}
+  .panel::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+  .kicker{font-size:10px;letter-spacing:.44em;color:var(--glow);margin:0 0 14px;opacity:.8}
+  .panel h1{
+    margin:0 0 14px;font-size:clamp(30px,5.2vw,46px);font-weight:600;letter-spacing:.12em;
+    text-shadow:0 0 26px rgba(120,240,190,.28);
+  }
+  .lead{margin:0 0 20px;font-size:14.5px;line-height:1.85;color:#bccdc5}
+  .rules{list-style:none;margin:0 0 20px;padding:0;font-size:13px;line-height:1.75;color:#a9bab2}
+  .rules li{padding-left:16px;position:relative;margin-bottom:7px}
+  .rules li::before{content:"·";position:absolute;left:2px;color:var(--glow);font-size:20px;line-height:1}
+  .rules b{color:#dff0e7;font-weight:600}
+  .goal{
+    margin:0 0 22px;padding:11px 14px;font-size:13px;letter-spacing:.08em;
+    border-left:2px solid var(--glow);background:rgba(120,240,190,.06);color:#cfe6dc;
+  }
+  .goal b{color:var(--glow)}
+
+  /* 矮屏（笔记本横屏 / 小窗口）：把标题页压紧，保证「进入零号站」不用滚动就能看到 */
+  @media (max-height:620px){
+    .panel{padding:20px 22px 16px;max-height:94vh}
+    .kicker{margin:0 0 8px;font-size:9px;letter-spacing:.34em}
+    .panel h1{margin:0 0 8px;font-size:clamp(24px,3.6vw,30px)}
+    .lead{margin:0 0 10px;font-size:12.5px;line-height:1.6}
+    .rules{margin:0 0 12px;font-size:11.5px;line-height:1.55}
+    .rules li{margin-bottom:4px}
+    .goal{margin:0 0 12px;padding:8px 12px;font-size:11.5px}
+    .diff{margin:0 0 8px}
+    .dbtn{padding:7px 0;font-size:11px}
+    .diffnote{margin:0 0 10px;font-size:10px;line-height:1.5}
+    button{padding:11px 0;font-size:12px}
+    .panel .foot{margin-top:10px;font-size:10px}
+  }
+  button{
+    font:inherit;cursor:pointer;padding:12px 30px;letter-spacing:.22em;font-size:13px;
+    color:#04120d;background:linear-gradient(180deg,#a9f4d2,#63d9ae);border:0;border-radius:2px;
+    transition:transform .12s ease,box-shadow .2s ease;box-shadow:0 0 0 1px rgba(180,255,225,.5);
+  }
+  button:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(90,240,190,.32)}
+  button:active{transform:translateY(0)}
+  /* 次要按钮：返回标题（不抢主按钮的视觉重量） */
+  #titleBtn.ghost{
+    margin-left:10px;background:transparent;color:#9fd9c6;
+    border:1px solid rgba(160,220,195,.42);box-shadow:none;
+  }
+  #titleBtn.ghost:hover{color:#d7f0e6;border-color:rgba(160,220,195,.75);box-shadow:none}
+  /* 窄屏时两个按钮改为上下堆叠、等宽，避免次按钮歪在一边 */
+  @media (max-width:480px){
+    #endBtn,#titleBtn.ghost{display:block;width:100%;margin-left:0}
+    #titleBtn.ghost{margin-top:8px}
+  }
+
+  /* 难度档位 */
+  .diff{display:flex;gap:8px;margin:0 0 10px}
+  .dbtn{
+    flex:1;padding:9px 0;font-size:12px;letter-spacing:.16em;border-radius:3px;cursor:pointer;
+    color:#b9cfc6;background:rgba(10,22,20,.5);border:1px solid rgba(160,220,195,.26);
+    box-shadow:none;transition:background .18s,color .18s,border-color .18s;
+  }
+  .dbtn:hover{transform:none;box-shadow:none;border-color:rgba(160,220,195,.5)}
+  .dbtn.on{
+    color:#04120d;background:linear-gradient(180deg,#a9f4d2,#63d9ae);
+    border-color:rgba(180,255,225,.6);font-weight:600;
+  }
+  .diffnote{font-size:11px;line-height:1.7;color:#8ea79d;margin:0 0 18px;letter-spacing:.04em}
+  .foot{margin:16px 0 0;font-size:10.5px;letter-spacing:.2em;color:rgba(140,165,155,.55)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 22px}
+  @media (max-width:480px){ .stats{grid-template-columns:repeat(2,1fr)} }
+  .stats div{border:1px solid var(--line);padding:9px 11px}
+  .stats span{display:block;font-size:9.5px;letter-spacing:.2em;color:var(--dim);margin-bottom:3px}
+  .stats b{font-size:17px;font-weight:600}
+  #err{
+    position:absolute;left:10px;bottom:10px;max-width:70vw;margin:0;z-index:9;
+    font:11px/1.5 ui-monospace,monospace;color:#ff9a90;background:rgba(30,0,0,.8);
+    padding:8px 10px;display:none;white-space:pre-wrap;border:1px solid rgba(255,120,110,.4);
+  }
+  @media (max-width:640px){
+    #keys{display:none}
+    .panel{padding:24px 20px}
+  }
+  /* 画幅较窄时收紧 HUD（由脚本按实际画幅添加 .narrow） */
+  #hud.narrow .meters{min-width:132px}
+  #hud.narrow .meter{font-size:9px;letter-spacing:.1em;gap:6px}
+  #hud.narrow .chip{min-width:44px;padding:4px 6px 5px}
+  #hud.narrow .chip b{font-size:14px}
+  #hud.narrow .chip span{font-size:8px;letter-spacing:.08em}
+  #hud.narrow .topbar{padding:10px 10px;gap:8px}
+  #hud.narrow #obj{display:none}
+  #hud.narrow #plate{display:none}
+  body.debug #plate{display:none}
+  body.debug #keys{display:none}
+  /* 触屏时虚拟按钮占据右下角，调试信息必须让位 */
+  body.touch #dbg{bottom:auto;top:52%;right:12px;font-size:9px;line-height:1.35;opacity:.9}
+  #hud.narrow #keys{display:none}
+  #hud.narrow #sigwrap{bottom:34px;width:120px}
+  #hud.narrow #msg{bottom:74px;font-size:12px}
+  #hud.narrow #hint{bottom:56px;font-size:10px}
+
+  /* 触屏 + 窄屏：上面的 #hud.narrow 规则有两个 id，特异性更高，
+     会把 body.touch 的偏移覆盖掉（实测导致文字压到虚拟按钮上），这里补回来 */
+  body.touch #hud.narrow #sigwrap{bottom:150px}
+  body.touch #hud.narrow #hint{bottom:174px;font-size:10px}
+  body.touch #hud.narrow #msg{bottom:222px}
+
+  /* 视口本身很窄时也直接收起顶部目标行（不依赖 JS 加的 narrow 类） */
+  @media (max-width:620px){
+    #obj{display:none}
+  }
+
+  /* 超窄屏（<400px）：控件整体缩小，顶部信息允许换行 */
+  @media (max-width:400px){
+    #stick{width:96px;height:96px;left:12px;bottom:14px}
+    #stick i{width:38px;height:38px;margin:-19px 0 0 -19px}
+    .tbpad{grid-template-columns:repeat(3,46px);gap:5px;right:10px;bottom:14px}
+    .tb{padding:11px 0;border-radius:5px}
+    body.touch #hud.narrow #sigwrap{bottom:132px}
+    body.touch #hud.narrow #hint{bottom:154px;font-size:9px}
+    body.touch #hud.narrow #msg{bottom:200px;font-size:11px}
+    #hud.narrow .topbar{flex-wrap:wrap;gap:6px}
+    #hud.narrow .meters{min-width:104px}
+    #hud.narrow .chip{min-width:40px;padding:3px 5px 4px}
+    /* 超窄屏优先露出「规则 + 开始按钮」：只藏标题页开场白，别误伤结算/暂停面板 */
+    #panelIntro .lead{display:none}
+    .panel h1{font-size:26px;margin:0 0 10px}
+    .rules{font-size:11px;line-height:1.5}
+    .goal{font-size:11px;padding:7px 10px}
+    .panel .foot{font-size:9px;line-height:1.5}
+  }
+</style>
+</head>
+<body>
+<main id="stage">
+  <div id="frame">
+    <canvas id="view" width="640" height="360"></canvas>
+
+    <div id="hud">
+      <div class="topbar">
+        <div class="meters">
+          <div class="meter" id="meterHp"><span>生命</span><i class="track"><b id="barHp"></b></i></div>
+          <div class="meter stam"><span>体力</span><i class="track"><b id="barStam"></b></i></div>
+          <div class="meter noise" id="meterNoise"><span>声音</span><i class="track"><b id="barNoise"></b></i></div>
+          <div class="meter torchmeter" id="meterTorch"><span>手电</span><i class="lamp" id="torchLamp">开</i></div>
+        </div>
+        <div class="gear">
+          <div class="chip"><b id="nAmmo">7</b><span>手枪弹</span></div>
+          <div class="chip"><b id="nLure">3</b><span>声诱器</span></div>
+          <div class="chip samp"><b id="nSamp">0</b><span>样本 /3</span></div>
+        </div>
+      </div>
+
+      <div id="obj">回收收容样本 <b>0 / 3</b></div>
+      <div id="cross"></div>
+      <div id="stance">潜行 · 噪声最低</div>
+
+      <div id="sigwrap"><span id="sigLabel">样本信号</span><i><b id="sigBar"></b></i><em id="sigDir"></em></div>
+      <div id="msg"></div>
+      <div id="hint"></div>
+      <div id="keys">WASD 移动 · ← → 转向 · Shift 疾跑 · C 潜行 · 左键 开枪 · Q 声诱器 · F 手电 · E 交互 · M 静音 · Esc 暂停</div>
+      <div id="plate">SECTION ZERO · 收容失效</div>
+      <div id="dbg"></div>
+      <div id="rotate">建议横屏 · 视野更完整</div>
+    </div>
+
+    <div id="touch" hidden>
+      <div id="lookzone"></div>
+      <div id="stick"><i></i></div>
+      <div class="tbpad">
+        <button class="tb" data-act="fire">开火</button>
+        <button class="tb" data-act="lure">诱饵</button>
+        <button class="tb on" data-act="torch">灯</button>
+        <button class="tb" data-act="sprint">跑</button>
+        <button class="tb" data-act="crouch">潜行</button>
+        <button class="tb" data-act="use">门</button>
+      <button class="tb tbpause" data-act="pause">暂停</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="overlay" class="on">
+    <div class="panel" id="panelIntro">
+      <p class="kicker">BIOHAZARD · 致敬原型</p>
+      <h1>零号收容</h1>
+      <p class="lead">暴雨封岛的那一夜，你是零号研究站里最后一个还活着的技术员。<br>
+        走廊的灯早就灭了，你只有一支手电、一把手枪，和一个不肯闭嘴的敌人。</p>
+      <ul class="rules">
+        <li><b>声音就是坐标</b>：走路会漏声，疾跑等于扩音器。它靠听，不靠看——听见你在跑，它会绕到你前面去等。</li>
+        <li><b>光会出卖你</b>：手电照到它，它就找到你；关掉手电，你也什么看不见。</li>
+        <li><b>枪只能买时间</b>：三发把它打塌，八秒后它会带着怒气回来。</li>
+        <li><b>声诱器是唯一的谎言</b>：把声音扔向别处，然后学会闭嘴。</li>
+        <li><b>它会用队友的嗓子喊你</b>：听见「救我」时，先想清楚那是谁在喊。</li>
+      </ul>
+      <p class="goal">目标：回收 <b>3</b> 份收容样本 → 送进<b>配电箱</b>解除闸门锁 → 打开逃生闸门。</p>
+      <div class="diff" id="diffRow">
+        <button class="dbtn" data-diff="easy">简单</button>
+        <button class="dbtn on" data-diff="normal">标准</button>
+        <button class="dbtn" data-diff="nightmare">噩梦</button>
+      </div>
+      <p class="diffnote" id="diffNote">标准：它听得清，但你也跑得动。</p>
+      <button id="startBtn">进入零号站</button>
+      <p class="foot" id="introFoot">建议戴耳机 · 键鼠操作 · 单局约 4 分钟</p>
+    </div>
+
+    <div class="panel" id="panelEnd" style="display:none">
+      <p class="kicker" id="endKicker">SIGNAL LOST</p>
+      <h1 id="endTitle">收容失败</h1>
+      <p class="lead" id="endLead"></p>
+      <div class="stats" id="endStats"></div>
+      <button id="endBtn">再来一次</button>
+      <button id="titleBtn" class="ghost">返回标题</button>
+      <p class="foot" id="endFoot"></p>
+    </div>
+  </div>
+
+  <div id="hurt"></div>
+  <div id="hurtside"></div>
+  <div id="whiteout"></div>
+  <pre id="err"></pre>
+</main>
+
+<script src="../js/resident_zero.js"></script>
+</body>
+</html>

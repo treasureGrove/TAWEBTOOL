@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#1b0d12" />
+<title>小笨狗 · 铁履玫瑰 / SillyDog Iron Rose</title>
+<meta name="description" content="黄昏玫瑰园里的 3D 坦克战：开着小坦克的小笨狗，迎战发条锡兵。" />
+<link rel="stylesheet" href="css/game.css" />
+</head>
+<body>
+<canvas id="stage"></canvas>
+<pre id="fault" hidden></pre>
+<script>
+  // Load-time fault reporter: a black screen should never be a mystery.
+  (function () {
+    function report(msg) {
+      var el = document.getElementById('fault');
+      if (!el) return;
+      el.hidden = false;
+      el.textContent = '出错了：\n' + msg;
+    }
+    window.addEventListener('error', function (e) {
+      report((e.message || 'unknown error') + '\n' + (e.filename || '') + ':' + (e.lineno || 0));
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      report('Promise: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+    });
+  })();
+</script>
+
+<div id="grain" aria-hidden="true"></div>
+<div id="vignette" aria-hidden="true"></div>
+<div id="pulse" aria-hidden="true"></div>
+
+<!-- ================= 游戏中 HUD ================= -->
+<div id="hud" class="is-hidden">
+  <header class="hud-top">
+    <div class="hud-left">
+      <p class="eyebrow">WAVE <span id="waveNum">01</span> <span class="sep">/</span> <span id="waveName">锡兵线列</span></p>
+      <p class="score" id="score">0</p>
+      <p class="eyebrow dim"><span id="kills">0</span> 击毁 <span class="sep">·</span> 命中率 <span id="acc">—</span></p>
+      <p class="combo" id="combo">×2 连击</p>
+    </div>
+
+    <div class="hud-right">
+      <button class="sound" id="soundBtn" type="button" aria-label="切换声音">SOUND ON</button>
+      <figure class="plate">
+        <div class="plate-img"><img src="assets/sillydog.png" alt="小笨狗的角色立绘" /></div>
+        <figcaption>
+          <span class="plate-name">小笨狗</span>
+          <span class="plate-role">坦克手 · 一等兵</span>
+          <em id="mood">汪呜…炮口对准那边。</em>
+        </figcaption>
+      </figure>
+    </div>
+  </header>
+
+  <div class="hud-bottom">
+    <div class="integrity">
+      <p class="eyebrow">HULL INTEGRITY <span class="sep">/</span> <span id="hpNum">100</span></p>
+      <div class="bar"><i id="hpFill"></i><b id="hpGhost"></b></div>
+    </div>
+    <p class="hint" id="hint">W A S D 行驶 <span class="sep">·</span> 鼠标瞄准 <span class="sep">·</span> 左键开火</p>
+  </div>
+
+  <div id="reticle" aria-hidden="true">
+    <span class="corner tl"></span><span class="corner tr"></span>
+    <span class="corner bl"></span><span class="corner br"></span>
+    <svg class="reload" viewBox="0 0 64 64"><circle cx="32" cy="32" r="25" /></svg>
+    <span class="dot"></span>
+  </div>
+
+  <div id="banner" class="banner">
+    <p class="eyebrow">WAVE <span id="bannerNum">02</span></p>
+    <h2 id="bannerTitle">锡兵线列</h2>
+    <p class="banner-sub" id="bannerSub">它们排着队，从玫瑰丛里开出来。</p>
+  </div>
+
+  <div class="hitmarker" id="hitmarker" aria-hidden="true"></div>
+</div>
+
+<!-- ================= 标题界面 ================= -->
+<section id="title" class="screen">
+  <div class="title-inner">
+    <p class="eyebrow kicker">SILLYDOG <span class="sep">·</span> IRON ROSE</p>
+    <h1>小笨狗<span class="title-sub">铁履玫瑰</span></h1>
+    <p class="lede">黄昏的玫瑰园里，上了发条的锡兵列队而来。<br />替她把炮弹装好 —— 她只有一门炮，和一点点勇气。</p>
+
+    <div class="legend">
+      <span class="legend-item"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><i>履带</i></span>
+      <span class="legend-item"><kbd class="wide">鼠标</kbd><i>瞄准</i></span>
+      <span class="legend-item"><kbd class="wide">左键</kbd><i>开火</i></span>
+      <span class="legend-item"><kbd class="wide">ESC</kbd><i>暂停</i></span>
+    </div>
+
+    <div class="cta-row">
+      <button id="startBtn" class="cta" type="button">
+        <span>开始战斗</span><em>ENGAGE</em>
+      </button>
+      <p class="cta-note">第一波 8 秒后抵达。锡兵没有尽头，玫瑰园只有你。</p>
+    </div>
+  </div>
+
+  <figure class="poster">
+    <div class="poster-img"><img src="assets/sillydog.png" alt="小笨狗立绘" /></div>
+    <figcaption>
+      <span>小笨狗</span>
+      <em>一等兵 · 玫瑰园守备队</em>
+    </figcaption>
+  </figure>
+
+  <footer class="title-foot">
+    <span>three.js <span class="sep">·</span> 实时 3D</span>
+    <span>为 LoliCode 制作 <span class="sep">·</span> 鼠标与触屏皆可</span>
+  </footer>
+</section>
+
+<!-- ================= 暂停 ================= -->
+<section id="pause" class="screen is-hidden">
+  <div class="panel">
+    <p class="eyebrow">PAUSED</p>
+    <h2>歇一会儿</h2>
+    <p class="lede">玫瑰园不会跑，锡兵也会等你。</p>
+    <div class="actions">
+      <button class="cta" id="resumeBtn" type="button"><span>继续</span><em>RESUME</em></button>
+      <button class="ghost" id="quitBtn" type="button">回到标题</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 结算 ================= -->
+<section id="over" class="screen is-hidden">
+  <div class="panel">
+    <p class="eyebrow" id="overKicker">HULL BREACHED</p>
+    <h2 id="overTitle">她撑不住了</h2>
+    <p class="lede" id="overLine">不过玫瑰园还在，下一次会更好。</p>
+    <dl class="stats">
+      <div><dt>坚持波次</dt><dd id="statWave">1</dd></div>
+      <div><dt>击毁锡兵</dt><dd id="statKills">0</dd></div>
+      <div><dt>最终得分</dt><dd id="statScore">0</dd></div>
+    </dl>
+    <div class="actions">
+      <button class="cta" id="againBtn" type="button"><span>重新出阵</span><em>AGAIN</em></button>
+      <button class="ghost" id="homeBtn" type="button">回到标题</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 触屏 ================= -->
+<div id="touch" class="is-hidden" aria-hidden="true">
+  <div class="stick" id="stick"><i id="stickKnob"></i></div>
+  <button class="fire" id="fireBtn" type="button">FIRE</button>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/models.js"></script>
+<script src="js/world.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
