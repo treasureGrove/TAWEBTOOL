@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="粉发小笨狗骑着花篮单车穿过樱花小路。拖动环视，听听她的春日配乐。">
+<link rel="canonical" href="https://tools.treasuregrove.art/tools_html/spring-ride.html">
+<link rel="icon" href="/favicon.ico">
+<title>小笨狗的春日骑行</title>
+<style>
+:root{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;color:#6c3343;--rose:#b23956;--paper:#fffaf3ed;--shadow:0 4px 18px #81213a15,0 1px 2px #91333912}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#faebdf;user-select:none;-webkit-user-select:none}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+header,nav,.tools,.controls,button,.identity{display:flex;align-items:center}
+header{position:absolute;top:0;left:0;right:0;justify-content:space-between;padding:clamp(14px,3vw,36px);padding-top:max(env(safe-area-inset-top),clamp(18px,3.2vw,34px));pointer-events:none}
+.identity{gap:12px;color:#763144;text-shadow:0 2px 6px #fffaffc9}
+.paw{height:44px;width:44px;color:#fff9ed;background:var(--rose);border-radius:50%;display:grid;place-items:center;box-shadow:var(--shadow);transform:rotate(-14deg)}
+.paw svg{width:29px;height:29px}
+h1{font-size:clamp(18px,1.65vw,24px);margin:0;line-height:1.34;font-weight:800;letter-spacing:.035em}
+small{display:block;font:700 10px/1.6 "Trebuchet MS",sans-serif;letter-spacing:.26em;padding-left:1px;color:#863f52}
+.tools{gap:10px;pointer-events:auto}
+button{font:600 14px/1 "Microsoft YaHei","PingFang SC",sans-serif;color:inherit;border:none;border-radius:99px;gap:7px;cursor:pointer;justify-content:center;transition:color .2s,background .2s,transform .2s;-webkit-tap-highlight-color:transparent}
+button:hover{background-color:#fbe6e5;color:var(--rose)}
+button:active{transform:scale(.94)}
+button:focus-visible{outline:3px solid #c6536699;outline-offset:2px}
+.tools button,.controls{background:var(--paper);box-shadow:var(--shadow);border:1px solid #fff9efb0;backdrop-filter:blur(12px)}
+.tools button,#play{width:44px;height:44px;padding:0}
+.tools button:hover{background:#fff;color:var(--rose);transform:translateY(-2px)}
+.tools [aria-pressed=true],#play{background:var(--rose);color:#fffbf4}
+#play:hover,.tools [aria-pressed=true]:hover{background:#9b2946;color:white}
+svg{display:block;flex-shrink:0;width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round}
+[class=filled]{stroke:none;fill:currentColor}
+#music[aria-pressed=false] .sound,#music[aria-pressed=true] .mute,#play[aria-label=暂停] .start,#play[aria-label=播放] .pause{display:none}
+nav{position:absolute;left:50%;bottom:max(env(safe-area-inset-bottom),clamp(15px,3.2vh,36px));transform:translateX(-50%);flex-direction:column;gap:12px;white-space:nowrap}
+.controls{border-radius:99px;padding:6px;gap:3px}
+.controls button:not(#play){height:42px;background-color:transparent;padding:0 15px}
+#play{margin-right:6px}
+.controls button[aria-pressed=true],.controls button:not(#play):hover{color:#aa314f;background-color:#fae3e1!important}
+#hint{position:fixed;left:clamp(20px,3vw,36px);bottom:calc(3.2vh + 18px);font-size:13px;font-weight:600;color:#74384ac9;letter-spacing:.03em;text-shadow:0 1px 4px white;pointer-events:none;transition:opacity .7s}
+#notice{font-size:13px;background:#6c3343d4;color:white;border-radius:100px;line-height:2.5;padding:0 18px;opacity:0;transition:opacity .3s;pointer-events:none}
+#splash{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:16px;background:#fff5ec;font-size:15px;color:#9a4757;z-index:2;transition:opacity .35s;text-align:center;padding:32px}
+#splash .paw{animation:pulse .8s infinite alternate}
+@keyframes pulse{to{transform:translateY(-7px) rotate(14deg)}}
+@media(max-width:850px){#hint{display:none}.identity{gap:8px}.paw,.tools button{width:38px;height:38px}.paw svg{width:26px;height:26px}.tools{gap:7px}small{font-size:8px;letter-spacing:.28em}}
+@media(max-width:540px),(max-height:580px){.controls{gap:1px;padding:5px}.controls button:not(#play){padding:0 10px;height:38px}#play{width:38px;height:38px;margin-right:3px}svg{width:19px;height:19px}button{font-size:13px;gap:5px}h1{font-size:17px}nav{bottom:max(env(safe-area-inset-bottom),15px)}}
+@media(max-width:345px){.controls button:not(#play){padding:0 8px}h1{font-size:14px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><symbol id="pet" viewBox="0 0 32 32"><g fill="currentColor" stroke="none"><ellipse cx="11" cy="7" rx="3.1" ry="4.4" transform="rotate(-10 11 7)"/><ellipse cx="21" cy="7" rx="3.1" ry="4.4" transform="rotate(10 21 7)"/><ellipse cx="5" cy="15" rx="2.8" ry="4" transform="rotate(-25 5 15)"/><ellipse cx="27" cy="15" rx="2.8" ry="4" transform="rotate(25 27 15)"/><path d="M16 14c-4.3 0-10 6-10 10 0 3.3 2.5 5 5 5 2 0 3-1.2 5-1.2s3 1.2 5 1.2c2.5 0 5-1.7 5-5 0-4-5.7-10-10-10"/></g></symbol></svg>
+<canvas aria-label="粉发小笨狗骑着一辆装满鲜花的红色自行车，穿过开满樱花的小路"></canvas>
+<header>
+  <div class="identity"><div class="paw"><svg><use href="#pet"/></svg></div><div><h1>小笨狗的春日骑行</h1><small>SPRING RIDE</small></div></div>
+  <div class="tools">
+  <button id="music" aria-label="打开音乐" title="打开音乐" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><g class="sound"><path d="M16 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></g><path class="mute" d="m16 10 5 5m0-5-5 5"/></svg></button>
+  <button id="photo" aria-label="保存画面" title="保存画面"><svg viewBox="0 0 24 24"><path d="M3 9a2 2 0 0 1 2-2h2l2-3h6l2 3h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+  </div>
+</header>
+<div id="hint">拖动旋转　·　滚轮缩放</div>
+<nav aria-label="骑行控制">
+<div id="notice" role="status"></div>
+<div class="controls">
+<button id="play" aria-label="暂停" title="暂停"><svg viewBox="0 0 24 24" class="filled"><g class="pause"><rect x="5" y="4" width="5" height="16" rx="1.7"/><rect x="14" y="4" width="5" height="16" rx="1.7"/></g><path class="start" d="M6 4.9Q6 2.8 8 4l12 7q1.5 1 0 2L8 20q-2 1.2-2-.9z"/></svg></button>
+<button data-mode="follow" aria-pressed="true" title="回到跟拍视角"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="m15 10 6-3v10l-6-3Z"/></svg>跟拍</button>
+<button data-mode="orbit" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 8C4 8.7 2 10 2 12c0 2.4 4.4 4.6 10 4.6S22 14.4 22 12c0-2-2.5-3.7-6.5-4.1"/><path d="m13 14 3.6 2.2-2.5 3.6"/><circle cx="12" cy="8" r="2.6"/></svg>环绕</button>
+<button data-mode="free" aria-pressed="false" title="拖动旋转，滚轮或双指缩放"><svg viewBox="0 0 24 24"><path d="M6.5 12V7a1.5 1.5 0 0 1 3 0v4-6a1.5 1.5 0 0 1 3 0v6-5a1.5 1.5 0 0 1 3 0v5-3a1.5 1.5 0 0 1 3 0v6c0 4.3-2.2 7-6.7 7-3.8 0-5.7-2-7-4.8l-2.1-4c-.9-2 1-3 2.1-1.8l1.7 1.6Z"/></svg>自由</button>
+</div>
+</nav>
+<noscript><style>#splash,canvas,nav,header,#hint{display:none}</style><video controls loop playsinline poster="cover.jpg" src="ride.mp4" style="width:100%;height:100%"></video></noscript>
+<div id="splash"><div class="paw"><svg><use href="#pet"/></svg></div><div>正在准备出发…</div></div>
+<script src="dist/ride.js?v=20261212"></script>
+</body>
+</html>

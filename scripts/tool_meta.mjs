@@ -304,6 +304,14 @@ export const TOOL_META = {
     pitch: '黄金时刻的海岸骑行',
     local: false
   },
+  'spring-ride.html': {
+    title: '小笨狗的春日骑行｜3D 互动骑行 - TA工具箱',
+    description:
+      '小笨狗骑着装满鲜花的自行车穿过樱花小路。可以跟拍、环绕、自由旋转视角，打开配乐或保存画面。',
+    name: '小笨狗的春日骑行',
+    pitch: '跟着小笨狗骑过樱花小路',
+    local: false
+  },
   'minimax_octopus.html': {
     title: '海螺小姐骑章鱼｜MiniMax Q 版 3D 互动页 - TA工具箱',
     description:

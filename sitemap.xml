@@ -162,6 +162,11 @@
         <priority>0.8</priority>
     </url>
     <url>
+        <loc>https://tools.treasuregrove.art/tools_html/spring-ride.html</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
         <loc>https://tools.treasuregrove.art/tools_html/sprite_sheet_packer.html</loc>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
