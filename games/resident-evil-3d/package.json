@@ -1,0 +1,15 @@
+{
+  "name": "resident-evil-3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "生化危机 · 黑木警局东翼封锁走廊 —— 程序化 3D 恐怖氛围场景（单文件 HTML）",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "python -m http.server 8765"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "0.170.0"
+  }
+}

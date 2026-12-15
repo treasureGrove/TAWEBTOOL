@@ -47,6 +47,7 @@ const PRIORITIES = {
     'dafy_whale_tank.html':    { freq: 'monthly', pri: 0.8 },
     'minimax_octopus.html':     { freq: 'monthly', pri: 0.7 },
     'pelican.html':            { freq: 'monthly', pri: 0.7 },
+    'resident_evil.html':       { freq: 'monthly', pri: 0.8 },
     'services.html':           { freq: 'monthly', pri: 0.7 },
 };
 

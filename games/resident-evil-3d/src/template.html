@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RESIDENT EVIL · 黑木警局东翼 — 3D 生化危机场景</title>
+<meta name="description" content="一个实时渲染的 3D 生化危机风格场景：浣熊市黑木警局东翼封锁走廊，包含冷暖对撞灯光、湿地反光、体积雾、旋转警示灯与可交互机位。">
+<meta name="theme-color" content="#030606">
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="stage" tabindex="0" aria-label="3D 生化危机风格警局走廊场景"></canvas>
+  <div class="screen-fx" aria-hidden="true"></div>
+
+  <div id="hud" class="hud">
+    <header class="hud-top">
+      <div class="brand">
+        <svg class="emblem" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M24 3 45 24 24 45 3 24Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M24 10.5 37.5 24 24 37.5 10.5 24Z" fill="#b41f29"/>
+          <path d="M24 17.5 30.5 24 24 30.5 17.5 24Z" fill="#0a0e0e"/>
+          <circle cx="24" cy="24" r="1.6" fill="#e8dcc2"/>
+        </svg>
+        <div class="brand-text">
+          <strong>RESIDENT EVIL</strong>
+          <span>BLACKMOOR PRECINCT · 黑木警局</span>
+        </div>
+      </div>
+      <div class="telemetry">
+        <div class="tele"><span class="k">LOCAL TIME</span><span class="v" id="clock">03:17:12</span></div>
+        <div class="tele"><span class="k">TEMP</span><span class="v" id="temp">11.4°C</span></div>
+        <div class="tele tele-status"><span class="pulse-dot"></span><span class="k">SIGNAL</span><span class="v v-red">LOST</span></div>
+        <button id="audioBtn" class="audio-btn" type="button" aria-pressed="false" title="切换环境音 (M)">
+          <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span id="audioLabel">SOUND OFF</span>
+        </button>
+      </div>
+    </header>
+
+    <aside class="hud-rail rail-left" aria-hidden="true">
+      <span>SECTOR B-4 · EAST WING · QUARANTINE LEVEL 03</span>
+      <span class="rail-line"></span>
+      <span>RACCOON CITY POLICE DEPARTMENT</span>
+    </aside>
+
+    <aside class="hud-rail rail-right" aria-hidden="true">
+      <span>CAM <strong id="camIndex">01</strong> · <span id="camLens">24mm</span> · REC</span>
+      <span class="rail-line"></span>
+      <span>1998-09-29 / 03:17:12</span>
+    </aside>
+
+    <section id="viewCaption" class="view-caption" aria-live="polite">
+      <div class="cap-top">
+        <span class="cap-idx" id="capIdx">01</span>
+        <span class="cap-rule"></span>
+        <span class="cap-en" id="capEn">EAST WING CORRIDOR</span>
+      </div>
+      <h2 id="capName">东翼走廊</h2>
+      <p id="capSub">封锁第 47 小时 · 照明系统不稳定</p>
+    </section>
+
+    <footer class="hud-bottom">
+      <nav id="views" class="views" aria-label="机位切换"></nav>
+    </footer>
+
+    <div class="hints" aria-hidden="true">
+      <span><kbd>拖拽</kbd>环视</span>
+      <span><kbd>滚轮</kbd>推拉</span>
+      <span><kbd>1–4</kbd>机位</span>
+      <span><kbd>H</kbd>隐藏界面</span>
+      <span><kbd>M</kbd>环境音</span>
+    </div>
+    <div class="hud-tag" aria-hidden="true">REAL-TIME WEBGL · FAN-MADE DIORAMA</div>
+  </div>
+
+  <button id="hudRestore" class="hud-restore" type="button"><kbd>H</kbd>显示界面</button>
+
+  <section id="intro" class="intro" aria-label="进入场景">
+    <div class="intro-bg" aria-hidden="true"></div>
+    <div class="intro-content">
+      <div class="intro-kicker">
+        <span class="k-line"></span>
+        <span>BLACKMOOR COUNTY · 1998</span>
+        <span class="k-badge">CASE 09-29</span>
+      </div>
+      <h1 class="logo" aria-label="Resident Evil 生化危机">
+        <span class="logo-small">生 化 危 机</span>
+        <span class="logo-main"><span>RESIDENT</span> <span class="evil">EVIL</span></span>
+      </h1>
+      <div class="intro-loc">
+        <span class="loc-rule"></span>
+        <span>黑木警局 · 东翼封锁区</span>
+        <span class="loc-en">EAST WING · SECTOR B-4</span>
+      </div>
+      <p class="intro-lede">1998 年 9 月 29 日，凌晨 03:17。通讯中断的第 47 小时，东翼走廊的灯还亮着——但里面的人已经不再说话。</p>
+      <div class="intro-actions">
+        <button id="enterBtn" class="enter-btn" type="button">
+          <span class="enter-label">进入东翼走廊</span>
+          <span class="enter-en">ENTER THE<br>CORRIDOR</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true">
+            <path d="M4 12h15M13 6l6 6-6 6"/>
+          </svg>
+        </button>
+        <label class="sound-opt" for="soundToggle">
+          <input type="checkbox" id="soundToggle" checked>
+          <span class="switch" aria-hidden="true"></span>
+          <span class="sound-copy"><strong>环境音</strong><span>建议佩戴耳机</span></span>
+        </label>
+      </div>
+      <div class="intro-meta">
+        <span><i class="meta-dot"></i>实时 3D 渲染</span>
+        <span>拖拽环视 · 滚轮推拉 · 1–4 切换机位</span>
+      </div>
+    </div>
+
+    <div class="intro-side" aria-hidden="true">
+      <div class="case-file">
+        <span class="cf-k">INCIDENT REPORT</span>
+        <div class="cf-stamp">QUARANTINED</div>
+        <span class="cf-v">03:17 AM</span>
+        <span class="cf-s">R.P.D. EAST WING</span>
+      </div>
+    </div>
+
+    <div class="intro-warning" aria-hidden="true">WARNING · 本场景包含闪烁灯光、昏暗画面与血腥元素</div>
+    <div class="intro-foot">
+      <span>非官方同人场景 · 浏览器内实时渲染</span>
+      <span class="foot-right">RESIDENT EVIL / FAN TRIBUTE · 2026</span>
+    </div>
+  </section>
+
+  <div id="loader" class="loader" role="status" aria-live="polite">
+    <div class="loader-inner">
+      <div class="loader-mark">R.P.D.</div>
+      <div class="loader-title">RESIDENT EVIL</div>
+      <div class="loader-sub">正在加载东翼封锁区…</div>
+      <div class="loader-bar"><i id="loaderBar"></i></div>
+      <div class="loader-meta">INITIALIZING LIGHTING · TEXTURES · ATMOSPHERE</div>
+    </div>
+  </div>
+
+  <div id="fatal" class="fatal" hidden>
+    <h2>无法启动 3D 场景</h2>
+    <p>当前浏览器或设备无法初始化 WebGL。请使用最新版 Chrome、Edge 或 Firefox 打开本页面。</p>
+  </div>
+</div>
+<noscript>
+  <div style="position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#030606;color:#ebe3d1;font-family:serif;letter-spacing:.12em;text-align:center;padding:24px;">
+    本 3D 场景需要启用 JavaScript 才能运行。
+  </div>
+</noscript>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>

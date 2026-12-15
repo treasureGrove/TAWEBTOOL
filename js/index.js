@@ -19,6 +19,7 @@
         'grove_range.html': '小树林尸潮 FPS',
         'lead_canticle.html': '3D 废土鉴定当铺 · 背包取舍与多结局',
         'minimax_octopus.html': 'MiniMax Q 版人设 3D · minimax-m4 制作',
+        'resident_evil.html': '3D 警局走廊 · 实时体积光影',
         'pelican.html': '程序化海岸骑行 · Claude Sonnet 5.5 制作',
         'sprite_sheet_packer.html': '序列帧图集打包',
         'shader_library.html': '常用 Shader 函数速查',

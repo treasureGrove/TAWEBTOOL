@@ -311,6 +311,14 @@ export const TOOL_META = {
     name: '海螺小姐骑章鱼',
     pitch: 'MiniMax Q 版人设 3D 互动页',
     local: false
+  },
+  'resident_evil.html': {
+    title: '生化危机 · 东翼封锁区｜3D 恐怖氛围场景 - TA工具箱',
+    description:
+      '实时渲染的 3D 生化危机风格警局走廊：冷暖对撞灯光、潮湿反光地面、体积雾与可切换机位，支持环视、推拉和环境音。',
+    name: '生化危机 · 东翼封锁区',
+    pitch: '3D 警局走廊 · 实时体积光影',
+    local: false
   }
 };
 
