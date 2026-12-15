@@ -126,7 +126,7 @@ async function run({
         url,
         profile === "home"
           ? "/downloads/updates/latest.json"
-          : "./updates/latest.json",
+          : "./updates/stable.json",
       );
       assert.equal(options.cache, "no-store");
       assert.ok(options.signal);
@@ -341,10 +341,10 @@ for (const profile of [
     assert.equal(requests.length, 0);
   });
 }
-test("old tools HTML without metadata keeps its original feed", async () => {
+test("old tools HTML without metadata uses the stable feed", async () => {
   const { elements: e, requests } = await run({ profile: null });
   assert.equal(e.status.dataset.state, "ready");
-  assert.equal(requests[0], "./updates/latest.json");
+  assert.equal(requests[0], "./updates/stable.json");
 });
 
 for (const profile of ["home", "tools"]) {
@@ -609,4 +609,19 @@ test("independent product version labels and links retain monotonic native updat
   assert.equal(elements.installer.href,manifest.platforms["windows-x86_64"].url);
   manifest.productVersion="1.0.1";
   const bad=await run({manifest,profile:"home"});assertBlocked(bad.elements);
+});
+
+
+test("tools stable feed displays unified 1.1.4 without legacy migration", async () => {
+  const root = "https://lolicode.com/downloads/releases/1.1.4/";
+  const manifest = release(root);
+  manifest.version = "1.1.4";
+  manifest.productVersion = "1.1.4";
+  manifest.platforms["windows-x86_64"].url = root + "LoliCode-1.1.4-Windows-x64-Setup.exe";
+  const { elements, requests } = await run({ manifest });
+  assert.equal(requests[0], "./updates/stable.json");
+  assert.equal(elements.status.dataset.state, "ready");
+  assert.equal(elements.version.textContent, "LoliCode 1.1.4");
+  assert.equal(elements.installer.href, manifest.platforms["windows-x86_64"].url);
+  assert.equal(elements.portable.href, manifest.downloads["windows-x86_64-portable"].url);
 });

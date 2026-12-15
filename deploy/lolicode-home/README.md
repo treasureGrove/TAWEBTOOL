@@ -264,3 +264,11 @@ SHA256 已是 `e401097065f05e3a4e9a6b180b33dec514966bd3526e5c68fa322c8fd27a5949`
 新增主图与图标ImageObject、代表图标记和6张图片sitemap。Google接受sitemap刷新，
 Bing显示Processing；这是通知和抓取条件通过，不代表已在图片搜索展示。
 当前批次验证使用 `verify-image-search.py`，历史冻结检查器仍保留各自旧SHA。
+
+## 2026-11-11 二次元 AI 与 Windows 使用指南
+
+正式批次 `20261111-search-guides-v1` 提供二次元 AI 桌宠、酒馆角色聊天与 Windows AI 编程三篇指南。官网首页新增可点击的指南区，产品 sitemap 含首页与三篇指南，分别记录实际发布或修改日期。官网既有六个图片引用保留，桌宠和编程指南各关联一张页面实际展示的图片。
+
+Nginx 的首页与产品地图指向新批次，三个指南和一份新样式采用精确路由。既有图标、资源前缀、下载路由和论坛保留原发布目录。生产配置片段 SHA256 为 `81e6e4cfffd8d99a43f54b7646e71835ee5ee5800dc691317cf44dd94aa1850e`。测试站已恢复，站点地图日任务 dry-run 已识别页面变化和当日额度。
+
+固定部署脚本为 `deploy-search-guides.py`，服务器私有恢复点为 `/root/lolicode-20261111-search-guides-v1/`。条件回退命令为 `python3 deploy-search-guides.py rollback`，应从恢复点执行。若线上配置已被后续操作更新，按最新基线核对后再处理。关键词候选和验证记录见 [BRAND_SEARCH_ITERATION.md](BRAND_SEARCH_ITERATION.md)。

@@ -27,6 +27,7 @@ const assetNames = [
   "harness-v2-20261119-showcase.css",
   "harness-v2-20261119-tour-mobile.mp4",
   "harness-v2-20261119-tour.mp4",
+  "search-guides.css",
   "downloads.js",
   "motion.js",
   "logo.svg",
@@ -55,6 +56,8 @@ const assetNames = [
   "tour-poster.webp",
   "discovery-v1.json",
 ];
+const guideSlugs = ["anime-ai", "ai-roleplay", "windows-ai-coding"];
+const guideFiles = guideSlugs.map((slug) => `guides/${slug}/index.html`);
 const markerName = ".lolicode-home-build.json";
 
 function replaceRequired(source, pattern, replacement, label) {
@@ -115,6 +118,10 @@ export function renderHome(source, forumPath = "/all") {
     '<a href="https://tools.treasuregrove.art/">TA 工具箱 ↗</a>',
     "toolbox link",
   );
+  for (const slug of guideSlugs) {
+    const route = `/guides/${slug}/`;
+    html = html.replaceAll(`href="https://lolicode.com${route}"`, `href="${route}"`);
+  }
   return html;
 }
 
@@ -162,6 +169,7 @@ export async function buildHome({ outDirectory, forumPath = "/all" }) {
   const sourceFiles = [
     "index.html",
     "sitemap-desktop.xml",
+    ...guideFiles,
     ...buildAssets.map((name) => `assets/${name}`),
   ];
   for (const name of sourceFiles)
@@ -233,6 +241,22 @@ export async function buildHome({ outDirectory, forumPath = "/all" }) {
     if (error.code !== "ENOENT") throw error;
   }
   await copyFile(path.join(sourceDirectory, "sitemap-desktop.xml"), sitemap);
+  for (const name of ["guides", ...guideSlugs.map((slug) => `guides/${slug}`)]) {
+    const directory = path.join(output, name);
+    await mkdir(directory, { recursive: true });
+    if (!(await lstat(directory)).isDirectory()) {
+      throw new Error(`Guide directory must not be a symlink: ${directory}`);
+    }
+  }
+  for (const name of guideFiles) {
+    const destination = path.join(output, name);
+    try {
+      await requirePlainFile(destination);
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+    await copyFile(path.join(sourceDirectory, name), destination);
+  }
   await writeFile(
     path.join(output, markerName),
     JSON.stringify(
@@ -247,6 +271,7 @@ export async function buildHome({ outDirectory, forumPath = "/all" }) {
     files: [
       "index.html",
       "sitemap-desktop.xml",
+      ...guideFiles,
       ...buildAssets.map((name) => `desktop-assets/${name}`),
     ],
   };

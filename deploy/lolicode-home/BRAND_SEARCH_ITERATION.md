@@ -390,3 +390,194 @@ Bing 显示 10 月 28 日提交的论坛 sitemap 索引现为 Success（原为 P
 10 月 29 日 08:45 服务器任务 IndexNow 为 received，百度仍 failed，状态没有修复；
 Yandex 地图工具仍为只读。官网、机器人规则、两份地图、图标、主图及站长验证文件
 公网可访问，产品 sitemap 仍含 6 张图。首页、地图与上轮哈希一致；未修改站点内容或配置。
+
+### 2026-10-30 例行跟踪
+
+08:45 既有服务器任务已运行：IndexNow 对检测到变更的首页通知返回 received（HTTP 200），百度仍为 transport_failed，整体任务状态 submission_failed；没有绕过 TLS 或手动重发。首页 HTML 和产品 sitemap SHA 与 10 月 28 日批次一致；robots、论坛地图、图标及三个站长验证文件 HTTP 200，产品地图含 6 张图。模拟 Googlebot、bingbot、OAI-SearchBot 访问首页均为 200，仅表示模拟请求可访问。标题、摘要、canonical、图片结构化关联保持既有版本。
+
+Google Search Console 首页精确 URL 的 28 天网络搜索报告为 3 次展示、0 次点击、0% CTR，图表数据到 10 月 27 日；图片搜索为 0 展示、0 点击，亦到 10 月 27 日。报告数据滞后，不能判断 10 月 28 日改动的效果或断言图片未收录。本轮生成式 AI 报告与其他平台后台检查因浏览器工具不可用未完成，不推断平台状态。
+
+以 measure-search-traffic.py 统计 10 月 16–29 日首页搜索来源非已知机器人请求 13 次（Google 10、Bing 1、百度 2），其中 10 月 29 日 Google 2、Bing 1；日志起始日不完整，来源匹配有遗漏且可能误分类，属于请求计数，不等于独立访客、真实用户或搜索后台点击，也不能归因于近期优化。搜索聚合工具显示根域旧论坛缓存片段，抓取时间约三周前，此结果不能当作当前 Google 搜索排名。未改动生产或重复提交。
+
+### 2026-10-31 例行跟踪
+
+08:45 既有定时器正常触发，检测到版本摘要变化后向 IndexNow 通知首页得到 HTTP 200 received；百度仍 transport_failed，整体任务状态 submission_failed，延续已知失败，未手动重复推送或改变 TLS 验证。网页 HTML 与产品 sitemap 哈希仍与 10 月 28 日批次一致。标题、摘要、canonical、Organization.logo、WebPage.primaryImageOfPage、OG 主图和稳定图标路径仍在；robots 通配组允许公开首页并保留受限路径，产品地图含 6 张图片，官网、地图、图标、主图和搜狗/神马/Yandex 验证文件 HTTP 200。模拟 Googlebot、bingbot、OAI-SearchBot 首页请求均 200，不代表实际抓取。
+
+measure-search-traffic.py 记录 10 月 17–30 日可识别搜索来源的首页请求 20 次（Google 15、Bing 1、百度 4），其中 10 月 30 日 7 次（Google 5、百度 2）；起始日日志部分缺失，来源识别不完整且可能误分类。这些是请求而非搜索点击、独立访客或优化效果，样本过小不作趋势结论。本轮已授权的搜索后台与 Yandex 平台无法通过现有工具访问，未取得新报告或提交状态；上一轮指标和阻塞不能当作今日确认。未修改生产配置或重复提交。
+
+### 2026-11-01 例行跟踪
+
+08:45 既有服务器任务运行，摘要未变化，IndexNow 正确显示 unchanged；百度继续 transport_failed，整体为 submission_failed，未重复提交或调整 TLS 验证。首页和产品 sitemap 哈希与 10 月 28 日批次一致，标题、描述、canonical、logo/主图结构化引用及 OG 图片保持；robots 通配开放公开首页并保留受限路径。产品图片地图仍有 6 张图，论坛 sitemap、主图、图标及三个站长验证文件 HTTP 200。模拟 Googlebot、bingbot 和 OAI-SearchBot 请求首页均 200，只证明模拟请求可访问。
+
+measure-search-traffic.py 统计 10 月 18–31 日首页搜索来源请求 21 次（Google 14、Bing 1、百度 6），其中 10 月 31 日 Google 1、百度 2。日志起始日部分缺失、来源可能遗漏或误分类；请求数不等于点击或独立访客，不能据此推断优化效果。当前没有可用的已登录浏览器后台工具，Google/Bing 报告、品牌搜索页及其他平台权限本轮未核实，不能将历史状态当作今日结果。未改动生产或重复提交。
+
+### 2026-11-02 例行跟踪
+
+08:45 既有定时器运行，摘要未变化，IndexNow 显示 unchanged；百度仍 transport_failed，整体 submission_failed，延续已知故障，未手动重发或调整 TLS 验证。首页与产品 sitemap 哈希仍与 10 月 28 日批次相同。标题、描述、canonical、Organization.logo、WebPage.primaryImageOfPage、OG 图和稳定图标保持；robots 通配允许首页并保留账户等路径限制。论坛地图、产品地图、图标、主图和搜狗/神马/Yandex 验证文件均 HTTP 200，图片地图含 6 张图。模拟 Googlebot、bingbot、OAI-SearchBot 首页请求返回 200，只证明模拟请求可访问。
+
+measure-search-traffic.py 记录 10 月 19 日至 11 月 1 日首页搜索来源请求 23 次（Google 15、Bing 1、百度 7），其中 11 月 1 日 Google 1、百度 1；日志起始日有缺失，来源可能遗漏或误分类。请求数不是搜索点击或独立访客，不足以判断优化效果。本轮无法访问先前已登录的搜索后台，未取得新的 Google/Bing 报告、品牌搜索页或平台权限状态，不将历史结果冒充今日数据。未改生产或重复提交。
+
+### 2026-11-03 例行跟踪
+
+08:45 既有定时器正常触发，摘要未变化，IndexNow 为 unchanged；百度依旧 transport_failed，整体为 submission_failed，未重复提交或绕过 TLS。首页与产品 sitemap 哈希保持 10 月 28 日批次，标题、描述、canonical、logo/主图结构化引用、OG 图及图标路径保持；robots 通配允许公开首页并保留受限路径。产品地图含 6 张图；首页、两份论坛地图、图标、主图与搜狗/神马/Yandex 验证文件均 HTTP 200。模拟 Googlebot、bingbot、OAI-SearchBot 首页请求均 200，不能证明真实抓取或收录。
+
+measure-search-traffic.py 记录 10 月 20 日至 11 月 2 日首页可识别搜索来源请求 23 次（Google 15、Bing 1、百度 7），11 月 2 日为 0；起始日日志不完整，来源可能遗漏或误分类。请求数不等于点击或独立访客，不足以判断优化效果。本轮未能访问原已登录搜索后台，Google/Bing 报告、品牌搜索页和平台权限无新核实结果。未改生产配置或重复提交。
+
+### 2026-11-04 例行跟踪
+
+08:45 既有定时器触发，检测到版本摘要变化后首页 IndexNow 通知返回 HTTP 200 received，百度仍 transport_failed，整体 submission_failed；未手动重发或绕过 TLS。首页与产品 sitemap 哈希保持 10 月 28 日批次，标题、描述、canonical、logo/主图结构化引用、OG 图及图标路径保持；robots 通配允许公开首页并保留受限路径。产品地图含 6 张图；首页、论坛地图、图标、主图及搜狗/神马/Yandex 验证文件均 HTTP 200。模拟 Googlebot、bingbot、OAI-SearchBot 请求首页均 200，不能证明真实抓取或收录。
+
+measure-search-traffic.py 记录 10 月 21 日至 11 月 3 日首页可识别搜索来源请求 26 次（Google 15、Bing 1、百度 10），其中 11 月 3 日百度 3 次；起始日日志不完整，来源可能遗漏或误分类。这是请求而非点击或独立访客，不足以判断优化效果。本轮未能访问先前已登录搜索后台，Google/Bing 报告、品牌搜索页和平台权限无新核实结果。未修改生产配置或重复提交。
+
+### 2026-11-05 例行跟踪
+
+08:45 既有定时器运行，摘要未变化，IndexNow 为 unchanged；百度仍 transport_failed，整体 submission_failed，未手动重发或绕过 TLS。首页与产品 sitemap 哈希保持 10 月 28 日批次，标题、描述、canonical、logo/主图结构化引用、OG 图及图标路径保持；robots 通配允许公开首页并保留受限路径。产品地图含 6 张图；首页、论坛地图、图标、主图及搜狗/神马/Yandex 验证文件均 HTTP 200。模拟 Googlebot、bingbot、OAI-SearchBot 请求首页均 200，不代表实际抓取或收录。
+
+measure-search-traffic.py 记录 10 月 22 日至 11 月 4 日首页可识别搜索来源请求 25 次（Google 14、Bing 1、百度 10），其中 11 月 4 日为 0；起始日日志不完整，来源可能遗漏或误分类。请求数不是搜索点击或独立访客，不足以判断优化效果。本轮原已登录的应用内浏览器不可用，Google/Bing 报告、品牌搜索页和平台权限未能核实，不能把历史数据当今日状态。未修改生产配置或重复提交。
+
+### 2026-11-06 例行跟踪
+
+本轮 SSH 连接被本机 OpenSSH 拒绝：站点密钥继承了 CodexSandboxUsers 的读取权限，OpenSSH 将密钥判为权限过宽；因此无法读取服务器 08:45 任务状态或执行 measure-search-traffic.py，不能推断任务是否运行及百度、IndexNow 当日状态。没有修改密钥 ACL、认证设置或泄露密钥。站点 HTTPS 从本机 TCP 443 连接失败；外部搜索工具仅返回前一日缓存的首页，不能证明此刻站点对外可用或故障范围，实时首页、robots、地图和图片检查本轮未完成。先前已登录的搜索后台本轮也未核实。未进行生产变更或重复提交。
+
+### 2026-11-06 故障恢复
+
+用户追问后修复本机 SSH 私钥 ACL：对 lolicode_ed25519 禁止继承并移除 CodexSandboxUsers 读取权限，保留 admin、Administrators、SYSTEM 完全控制；SSH 已验证恢复，未更改密钥内容或目录权限。服务器证据显示 nginx 自 06:26:29 起停止：启动前配置测试报告无法解析下载代理上游 tools.treasuregrove.art；当时由什么具体机制导致 DNS 失败尚未确定。08:45 SEO 服务记录 home_transport_failed，百度本轮未提交，不能认为任务正常。
+
+10:06 左右重新运行 nginx -t 已成功，启动 nginx 后服务 active；本机实际 HTTPS GET 首页、robots、产品/论坛地图、社区、图标和主图均 HTTP 200，首页和产品地图哈希未变。解析目前恢复；当前配置仍在启动时依赖上游域名解析，DNS 故障再次发生时有复发风险。未修改 Nginx 配置，未重跑每日推送。
+
+## 2026-11-06：Nginx 启动 DNS 隔离与自动恢复
+
+06:26 自动更新触发 nginx 与 systemd-resolved 几乎同时重启，nginx 配置静态解析 tools.treasuregrove.art 时本机 DNS 尚未就绪，配置检查失败，服务未自动恢复；日志支持此启动竞态，不能断言上游权威 DNS 故障。已恢复站点，并修复启动依赖：`/downloads/updates/latest.json` 的固定上游改用 location 内变量配合 `resolver 127.0.0.53 valid=30s ipv6=off`，按请求解析；`lolicode-download-transport.conf` 的固定 Host/SNI、TLS 证书校验、头部限制均保留。上游 DNS 或服务失败时该下载清单可能 502，但不再阻止 nginx 启动或其他页面服务。
+
+隔离 nginx 实测使用无服务 DNS 地址 127.0.0.55：配置测试及启动成功，首页 200、更新清单 502；用正常 127.0.0.53 时新旧公网清单 HTTP 200，SHA256 均 `8ae55c758aaed8be042b05ca6bd4a1470ddb9ee9a49222b9cfed0c957a0d7be8`。注意 127.0.0.54 本机也是 systemd DNS proxy，不能作为 DNS 故障模拟地址。先执行 forum-backup.service 成功、取得维护锁、短时维护、条件比对线上实际基线后原子替换、nginx -t 和 reload；维护已关闭。旧配置与本轮新配置保存在 `/root/lolicode-nginx-dns-20261106/snippet.before` 和 `snippet.after`，上线后 snippet SHA256 `c73161464e37c9a575f196ab83e3292be7be4dc776081ebb0b2de9d79554286a`。回退前应拿锁比对当前文件仍等于本轮 after，避免覆盖后续变更。
+
+额外增加 `/etc/systemd/system/nginx.service.d/availability-retry.conf`：失败自动每 30 秒重试，取消启动次数限额；未关闭更新或修改其他服务。通过独立临时 systemd 单元模拟连续失败再恢复，观察重试次数 2→3，状态从 activating 变 active；未故意停止生产 nginx 测试。发布后 nginx/PHP-FPM active、配置测试成功，公网首页、论坛、API、robots、地图、更新清单和图标返回 200，首页/产品地图未改；最后复查时本机曾出现间歇性 HTTPS 超时，随后多数请求成功，服务器自访首页与更新清单均 200，尚不能推断超时原因或全球可用性。该措施不保证对其他网络、证书或主机故障绝对可用。
+
+### 2026-11-07 例行跟踪
+
+- 生产仍为 `20261028-ai-discovery-v1`。首页、产品 sitemap 和生产 Nginx snippet 的 SHA256 与记录一致。Nginx 与 PHP-FPM 均 active，Nginx 自 11 月 6 日 10:06:44 持续 active，自动重启计数为 0，配置检查通过。首页、社区、API、Atom、下载清单、robots、产品地图和两份论坛地图均返回 200。官网的 GitHub 官方下载链接和发布仓库的官网回链可访问。观察窗口继续，未调整标题、摘要或首页内容。
+- Google Search Console 图表显示 10 月 19 日至 11 月 4 日，官网精确首页网页（文本）搜索为 4 次展示、1 次点击、25% CTR，平均排名 4.3。相同首页及图表范围的图片搜索为 0 展示、0 点击，当前没有图片搜索展示证据。已登录浏览器实际搜索 `LoliCode 官网`，可见第一页未见官网，不能外推其他关键词、地区或设备。产品地图与论坛地图均为成功，最后读取分别为 11 月 1 日和 11 月 7 日。地图处理状态与页面收录单独记录。
+- Google 生成式 AI 效果 Beta 报告在同一图表范围显示全站 4 次展示，页面明细中官网首页为 3 次。该报告只展示曝光指标，样本很小，无法判断推荐、引流或文案改动的效果。Bing AI Performance 三个月报告仍为站点级 2 次引用，这次页面明细可见两次均指向 `/resources`，可确认的是资源中心引用。Bing 网页搜索页面明细同期显示官网首页 3 次展示、1 次点击、33.33% CTR。Bing 产品地图与论坛地图仍为 Success，最后读取分别为 11 月 1 日和 10 月 30 日。
+- 现有 08:45 任务正常触发，IndexNow 显示 `unchanged`，百度为 `transport_failed`，整次退出码 3。服务器无凭据 HTTPS 探测仍因 `data.zz.baidu.com` 证书主机名不匹配在 HTTP 前失败。百度、360、神马后台本次显示需登录，未取得新配额、备案或验证结果。神马验证文件 HTTPS 200，HTTP 仍 301 到 HTTPS。Yandex 后台地图仍只读。保留搜狗既有验证及链接提交回执，未重复提交。2345 官方公开说明仍指向历史网址导航申请流程，未发现独立地图入口。
+- 首页标题、摘要、canonical、`Organization.logo`、`WebPage.primaryImageOfPage`、Open Graph 主图及稳定 favicon 地址均与现行批次一致，图片地图含 6 张图。模拟 Googlebot-Image 请求图标与主图均 200，模拟 Googlebot、bingbot、OAI-SearchBot 及测试字符串 DeepSeek、ZCode 请求首页均 200。robots 通配允许公开首页并保留账号与管理路径限制。这些检查只证明本次请求可访问。DeepSeek 已有官方 Search 与 Fetch 文档，ZCode 有官方浏览器及 WebFetch 说明，未从这些来源确认两者专用爬虫标识。参见 [DeepSeek Search & Fetch](https://api-docs.deepseek.com/guides/search/) 和 [ZCode 配置](https://zcode.z.ai/en/docs/configuration)。
+- `measure-search-traffic.py` 统计 10 月 24 日至 11 月 6 日可识别搜索来源的首页请求 23 次（Google 11、Bing 2、百度 10）。11 月 5 日为 2 次，11 月 6 日为 0，包含前一日已知停机影响的观察期。起始日日志不完整。以同口径另聚合可识别的 ChatGPT、Perplexity、Copilot、Claude、Gemini、DeepSeek 与 ZCode 来源主机，均为 0 次。未输出搜索词、完整 referrer 或个人数据。请求口径存在来源缺失和误分类，不等于搜索后台点击、访客或 AI 归因。
+
+### 2026-11-08 例行跟踪
+
+生产仍为 `20261028-ai-discovery-v1`，首页与产品地图 SHA256 与现行批次相同，生产 Nginx snippet SHA256 仍为 `c73161464e37c9a575f196ab83e3292be7be4dc776081ebb0b2de9d79554286a`。Nginx 自 11 月 6 日 10:06:44 持续 active，自动重启计数为 0，PHP-FPM active，配置检查通过。首页、社区、API、Atom、下载清单、robots、三份地图、图标、六张地图图片及三个站长验证文件均 HTTP 200。标题、摘要、canonical、logo 与主图结构化引用、OG 主图及 favicon 路径维持现行版本。robots 通配允许公开首页并保留受限路径，模拟 Googlebot、bingbot、OAI-SearchBot 访问首页均 200。模拟请求仅验证可访问条件。
+
+Search Console 的图表数据推进至 11 月 5 日，起始为 10 月 19 日。精确首页网页搜索仍为 4 展示、1 点击、25% CTR、均排 4.3，图片搜索仍为 0 展示、0 点击。生成式 AI Beta 报告全站 4 展示，其中首页 3，与上一轮相同。实际 Google 搜索 `LoliCode 官网` 的本次第一页仍未见官网。Google 产品地图最后读取更新至 11 月 8 日，论坛地图为 11 月 7 日，两者成功。Bing 三个月报告结束于 11 月 7 日，首页网页明细为 4 展示、1 点击、25% CTR、均排 5.50，较上一轮增加 1 展示。Bing AI 仍为 2 次引用，页面明细均指向 `/resources`。Bing 两份地图均 Success，最后读取均为 11 月 3 日。小样本没有形成可判断的增长或改动归因，图片仍缺实际展示证据。
+
+既有 08:45 服务按时触发，摘要未变化，IndexNow 为 `unchanged`，百度为 `transport_failed`，整次退出码 3。无凭据 HTTPS 探测再次复现百度提交主机证书名称不匹配，保留严格 TLS 验证。百度站点管理页显示未登录，本轮没有新的配额证据。Yandex 地图仍为只读，添加按钮禁用。其他既有验证或权限阻塞未取得新的解锁证据。未重复提交地图、索引请求或搜狗链接，未修改标题、摘要和生产内容。
+
+`measure-search-traffic.py` 统计 10 月 25 日至 11 月 7 日首页搜索来源请求 23 次（Google 12、Bing 2、百度 9），11 月 7 日 Google 1 次。结果保存在 `tmp/search-traffic-2026-11-08.json`。同日志口径的可识别 AI 来源主机请求仍为 0。起始日日志不完整，来源可能缺失或误分类，请求数与后台点击、访客及 AI 归因口径不同。本轮没有需要用户处理的新故障或有意义的指标变化。
+
+### 2026-11-09 例行跟踪
+
+Nginx 与 PHP-FPM active，Nginx 自 11 月 6 日 10:06:44 持续 active，自动重启计数 0，配置检查通过。首页与产品 sitemap 哈希保持 `20261028-ai-discovery-v1` 基线，生产 snippet 哈希保持 11 月 6 日 DNS 加固版本。首页、社区、API、Atom、下载清单、robots、三份地图、favicon、六张地图图片和三个站长验证文件均返回 200。标题、摘要、canonical、logo 与主图结构化引用、Open Graph 主图及稳定图标链接均保持现行版本。robots 通配开放公开首页并保留账户、管理等限制。模拟 Googlebot、bingbot、OAI-SearchBot 请求首页均 200，模拟 Googlebot-Image 请求图片均 200。上述访问检查不代表真实爬虫访问或网页、图片收录。
+
+08:45 既有服务按时执行，产品版本 1.0.6、原生版本 4.1.6，摘要未变化，IndexNow 为 `unchanged`，百度继续 `transport_failed`，整体退出码 3。无凭据 HTTPS 探测仍在 HTTP 前报百度提交主机证书名称不匹配。维持严格 TLS 校验及现有任务，没有当天重试提交或安装重复定时器。
+
+本轮应用内浏览器不可用，可用浏览器清单为空，未取得新的 Search Console 网页、图片、生成式 AI 报告或 Bing 报告，也无法核实平台权限及 Yandex 只读是否变化。上一轮指标仅为历史基线。公开搜索聚合结果仍展示根域的旧论坛缓存，结果注明上月抓取，不作为当前 Google 排名或当前首页内容证据。保留既有验证文件和提交回执，本轮没有重复提交。
+
+`measure-search-traffic.py` 统计 10 月 26 日至 11 月 8 日首页可识别搜索来源请求 23 次（Google 12、Bing 2、百度 9），11 月 8 日为 0。汇总保存在 `tmp/search-traffic-2026-11-09.json`。同口径聚合的可识别 ChatGPT、Perplexity、Copilot、Claude、Gemini、DeepSeek、ZCode 来源请求仍均为 0。起始日日志部分缺失，来源识别可能遗漏或误分类，数据口径为请求，不能当作展示、点击、唯一访客或 AI 归因。继续标题与摘要观察窗口，未改动生产内容。
+
+### 2026-11-10 例行跟踪
+
+首页与产品 sitemap SHA256 保持 `20261028-ai-discovery-v1` 基线，生产 Nginx snippet 保持 11 月 6 日 DNS 加固后的 SHA256。Nginx 自 11 月 6 日 10:06:44 持续 active，自动重启计数 0，PHP-FPM active，配置检查通过。首页、社区、API、Atom、下载清单、robots、三份地图、稳定 favicon、六张地图图片和三个站长验证文件均 HTTP 200。标题、摘要、canonical、Organization.logo、WebPage.primaryImageOfPage、Open Graph 主图及图标路径保持；官网与公开 GitHub 下载仓库的双向链接可访问。首页 UTF-8 解码正常，没有替换字符，终端先前的中文输出显示问题不代表网页乱码。
+
+robots 通配允许公开首页，继续保留账户、API 与管理路径限制。模拟 Googlebot、bingbot、OAI-SearchBot 请求首页均 200，模拟 Googlebot-Image 请求 favicon、应用图标和主图均 200。产品地图仍含 6 张图，lastmod 为 10 月 28 日。这只验证本次可访问性，不代表真实爬虫访问、图片收录或 AI 推荐，也未据此增添未经官方确认的 DeepSeek、ZCode 爬虫标识。
+
+既有 08:45 服务按时执行，产品版本 1.0.6、原生版本 4.1.6，摘要未变化，IndexNow 为 `unchanged`，百度继续 `transport_failed`，整体退出码 3。定时器下一次为 11 月 11 日 08:45。无凭据 HTTPS 探测仍因 `data.zz.baidu.com` 证书名称不匹配在 HTTP 前失败，保持严格 TLS 校验，没有重复安装任务、重发未变化页面或填满配额。
+
+本轮通过已授权的 Edge 会话读取 Search Console：选中三个月范围，图表覆盖 10 月 19 日至 11 月 7 日，页面明细的精确首页为 4 次展示、1 次点击（据此计算 CTR 25%），与此前相同；没有成功打开首页筛选后的排名指标，不把站点级平均排名当首页排名。Google 生成式 AI Beta 报告同范围为全站 4 次展示，首页 3 次，亦未变化。随后浏览器控制多次失败；本轮图片搜索、Google 地图处理状态、Bing 网页及 AI 报告、Bing 地图及其余平台配额和权限未能重新核实。Bing 地图入口跳至介绍页，但未取得可确认的账户状态，不将旧报告或历史阻塞当今日实测。
+
+公开搜索聚合查询仍返回根域的上月旧论坛缓存，不能作为实时 Google 品牌词排名证据；本轮未取得 Google 搜索结果页的新观察。保留搜狗、神马、Yandex 验证文件及已有提交记录，Yandex 只读是否解除等后台状态留待控制恢复后核实，没有重复提交。标题与摘要虽已接近至少 14 天的观察门槛，但报告仍滞后、样本很小，尚不足以支持再次改写，保持现行内容。
+
+`measure-search-traffic.py` 统计 10 月 27 日至 11 月 9 日首页可识别搜索来源请求 23 次（Google 12、Bing 2、百度 9），11 月 9 日为 0。汇总保存在 `tmp/search-traffic-2026-11-10.json`。同口径另聚合可识别的 ChatGPT、Perplexity、Copilot、Claude、Gemini、DeepSeek、ZCode 来源主机，均为 0 次。日志起点为 10 月 27 日 00:09:13，首日边界不完整；来源可能缺失或误分类，请求数不等于展示、点击、独立访客或 AI 归因。没有有意义的指标变化或需要用户处理的新故障，未修改生产内容或其他服务，保留现有未提交工作。
+
+### 2026-11-11 例行跟踪与论坛地图修复
+
+连续读取 `/sitemap-0.xml` 时，51 条地址没有增删，但有 17 个 `lastmod` 随请求时刻刷新：资源列表和筛选 11、用户页 2、标签详情和列表各 1、社区 `/all` 及订阅入口各 1。FoF Sitemap 的基础和静态资源以及 Resource Hub 筛选器使用 `Carbon::now()`，该时间不能当作真实更新或重新提交的依据。根据 [Google 站点地图说明](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)，修复为仅在有可靠日期时输出逐页 `lastmod`。测试站 23 个 URL 保留、6 个请求时间移除、17 个已有日期保留，预览文件和软链已恢复。
+
+正式在论坛备份 `backup-20261111T020816Z-11fe733b` 成功后持维护锁发布，维护已关闭。51 条地址和其他 XML 字段不变，17 条不可靠日期省略，34 条已有日期保持；两次公网子地图响应字节相同。只修改 FoF 的 `Resource.php`、`StaticUrls.php` 与资源中心 `SearchLanding.php`，地图索引和实际资源/帖子日期保留，未重启服务、改数据库或重交地图。回执、精确备份及条件回退在 `/root/lolicode-forum-sitemap-lastmod-20261111/`。后续 FoF 更新后需要复查，不能盲用本轮冻结脚本。
+
+产品首页与地图 SHA256 保持 `20261028-ai-discovery-v1`；标题、描述、canonical、主图、logo、OG 图、稳定 favicon 路径和 GitHub 发布仓库双向链接未变。Nginx/PHP-FPM active，Nginx 重启计数 0，DNS 加固 snippet 不变。官网、社区、资源、API、Atom、下载清单、robots、三份地图和三个站长验证文件返回 200；神马 HTTP 验证地址仍 301 到 HTTPS。robots 通配允许公开首页、限制管理和账户等路径。模拟 Googlebot、bingbot、OAI-SearchBot 首页与模拟 Googlebot-Image 的图标及六张地图图片请求均 200。上述检查不代表实际抓取、图片收录或 AI 推荐。[DeepSeek](https://api-docs.deepseek.com/guides/search/) 与 [ZCode](https://zcode.z.ai/en/docs/configuration) 的公开说明仍不能作为专用爬虫标识依据；保留通配规则。
+
+既有 08:45 服务按时触发，版本摘要未变化，IndexNow `unchanged`，百度 `transport_failed`，退出码 3；下一次 11 月 12 日 08:45。无凭据 HTTPS 探测仍在 HTTP 前复现百度提交主机名称不匹配，未绕过证书或提交额度。产品地图 lastmod 仍为 10 月 28 日，论坛地图的请求时间修正不意味着新增页面，无额外 URL 推送。保留搜狗已提交的回执；百度、360、神马、搜狗和 Yandex 的后台权限本轮没有新核实。2345 官方仍只提供[旧网址导航申请说明](https://www.2345.com/help/submitweb.htm)，未从该页面找到独立地图提交入口。
+
+通过现有授权会话读取 Search Console 网页报告，所选三个月范围内图表实际覆盖 10 月 19 日至 11 月 8 日。首页页面明细为 4 展示、1 点击，计算 CTR 25%，与上一轮相同。随后浏览器操作超时，未重新取得图片、AI、Google 地图处理或 Bing 报告，不以历史数值作当日结果。品牌词公开聚合查询出现近似名称结果，不能替代实时 Google 品牌词排名。样本不足以支持改写首页标题或摘要。
+
+`measure-search-traffic.py` 统计 10 月 28 日至 11 月 10 日首页可识别搜索来源请求 22 次（Google 12、Bing 2、百度 8），11 月 10 日为 0。滚动窗口少了 10 月 27 日的一次百度请求，不是已证实的排名或流量下降。结果保存在 `tmp/search-traffic-2026-11-11.json`。同口径可识别的 ChatGPT、Perplexity、Copilot、Claude、Gemini、DeepSeek、ZCode 来源请求均为 0。首日日志从 00:04:22 开始，来源可能缺失或误分类，计数不等同于展示、点击、独立访客或 AI 归因。
+
+## 2026-11-11 二次元 AI、角色聊天和编程搜索入口
+
+用户希望「二次元 AI」等需求有可被搜索发现的内容，并扩大关键词覆盖。按 Windows 正式版 v1.0.6 源码、酒馆指南与发行回执核实功能后，上线三篇可直接阅读的官方指南。首页增加指南入口，移除「酒馆仍在规划」的旧说法。首页搜索标题、摘要和 canonical 沿用现行版本。Sitemap 列出四个规范地址并保留首页六张图的引用，另加两条与指南实际配图相符的引用。
+
+- `/guides/anime-ai/` 解释看板娘、桌宠停靠、任务动态及用途。候选词包括二次元 AI、二次元 AI 助手、AI 桌宠、Windows 桌宠、电脑桌宠、桌面看板娘、AI 看板娘、桌面陪伴、二次元桌宠下载。
+- `/guides/ai-roleplay/` 提供角色卡、世界书、首轮对话和本地模型要求。候选词包括 AI 聊天、AI 角色聊天、二次元 AI 聊天、AI 角色扮演、AI 酒馆、AI 陪伴、AI 角色卡、世界书、本地 AI 聊天、Windows 角色聊天软件。
+- `/guides/windows-ai-coding/` 提供读项目、定位代码问题、制作并预览网页的例子。候选词包括 AI 编程助手、AI 编程工具、AI 写代码、AI 代码助手、Windows AI 编程助手、AI 读代码、AI 改代码、AI 做网页、桌面 Agent、用 DeepSeek 写代码。
+
+这些词按产品相关性和搜索意图整理，当前没有可核验的百度指数或月搜索量。后续有权限时，按三个指南各自的地址查看展示、点击及收录，另观察品牌词和非品牌词。原 `measure-search-traffic.py` 的数据仍按首页请求统计。
+
+正式批次 `20261111-search-guides-v1` 通过 165 项本地测试、15 个测试站 HTTP 检查和 17 个正式 HTTP 检查。浏览器验证桌宠指南排版与酒馆互链。测试站返回 noindex，已恢复原配置。三篇正式指南的 URL、canonical 和三条尾斜线跳转正确，十二次模拟搜索爬虫请求均 200。产品首页 SHA256 为 `7b690acc920cac1261cd2db1425afe26ab012e10dad6542535009188d8f9cef4`，产品地图 SHA256 为 `ccc505489d8a237b0dacd19a2f6037abbcc156c59509feff59e4fb3a5caca3d3`，生产片段 SHA256 为 `81e6e4cfffd8d99a43f54b7646e71835ee5ee5800dc691317cf44dd94aa1850e`。精确配置备份、清单和回执位于服务器 `/root/lolicode-20261111-search-guides-v1/`。
+
+既有站点地图地址继续通过 robots 公开。本轮百度资源平台显示需登录，未取得新提交权限；现有任务 dry-run 识别内容变更，动作 `daily_limit`，退出码 0。未取得新指南的搜索引擎收录、展示或实际访问数据。
+
+### 2026-11-12 例行跟踪
+
+正式首页、地图和 Nginx 片段哈希与 `20261111-search-guides-v1` 一致。标题、摘要、canonical、主图、logo、OG 图和稳定图标地址均可核对，首页链接三篇指南，GitHub 发布仓库保有官网回链。官网、指南、社区、API、Atom、下载清单、robots、三份地图和三个站长验证文件均返回 200。产品地图为 4 个规范网址、8 条图片引用，论坛子地图为 51 条地址和 34 个更新时间。robots 通配允许公开页及图片，管理、账户及 API 路径仍受限。24 次模拟搜索爬虫请求均 200，实际抓取与收录仍以平台报告为准。
+
+08:45 定时任务识别昨日发布的内容变化，IndexNow 对首页 URL 返回 `received`，本次任务的提交对象为首页。百度继续 `transport_failed`，服务退出码 3。无凭据 HTTPS 探测仍因百度提交主机证书名称不匹配而失败。下一次计划为 11 月 13 日 08:45，本轮无额外提交。
+
+Google Search Console 显示两份已提交地图均为成功。论坛索引上次读取为 11 月 10 日，发现 51 个网页。产品地图上次读取为 11 月 8 日，发现 1 个网页，早于三篇指南发布。尝试填写更新后的地图地址时浏览器操作超时，未发出提交。本轮未取得新的 Google 网页、图片或生成式 AI 报告。Bing 地图入口跳转到公开介绍页并显示 Sign In，地图处理、网页指标和 AI Performance 暂无法核验。其他站长平台权限没有新证据。公开搜索聚合查询仍显示上月的论坛缓存片段，实时 Google 品牌词排名待核实。
+
+`measure-search-traffic.py` 统计 10 月 29 日至 11 月 11 日首页搜索来源请求 22 次（Google 12、Bing 2、百度 8），11 月 11 日为 Google 1 次，详见 `tmp/search-traffic-2026-11-12.json`。同口径限定三篇指南地址，11 月 11 日可识别搜索来源请求为 0。首页可识别的七类 AI 来源请求合计 0。首日日志从 00:04:33 开始，来源识别存在遗漏和误分类，计数口径为请求。指南刚上线，继续等待处理和实际展示数据，本轮未改生产内容。
+
+
+### 2026-11-13 运行更新
+
+首页与产品地图 SHA256 仍为 `20261111-search-guides-v1` 基线。标题、摘要、canonical、Organization.logo、WebPage.primaryImageOfPage、Open Graph 图片和稳定 favicon 路径保持。首页内链三篇指南，GitHub 官方发布仓库回链官网。产品地图为 4 个规范地址、8 条图片引用（6 个不同图片地址）。论坛子地图 52 条地址、35 个可靠更新时间，新增 FSR 4 讨论，论坛教程已更新。robots 通配允许公开页和图片，保留管理、账号、API 等路径限制。首页、三篇指南、robots 和地图返回 200；用 Googlebot、bingbot、OAI-SearchBot 模拟请求首页与三篇指南，以及 Googlebot-Image 请求图标、主图和地图图片，均返回 200。此项验证仅反映请求可访问性。
+
+Nginx、PHP-FPM active，`nginx -t` 通过。当前生产片段 SHA256 为 `1796ac5770ace316e1a54379c3c0f9bf9806d99b2963c79b4e2a8b4d34d5a5c2`。与搜索指南批次 `production.after` 比较，差异为稳定版更新清单代理及 v1.1.0/v1.1.1 官方 GitHub 下载跳转。以后上线以此后实际在线配置为准，保留发布通道。08:45 定时任务检测到 v1.1.1，IndexNow 接收首页更新（HTTP 200）；百度仍为 `transport_failed`，服务退出码 3。服务器无凭据 HTTPS 探测继续报主机名与证书不匹配，未重发、未跳过 TLS 校验。下一次定时为 11 月 14 日 08:45。
+
+Google Search Console 确认官网首页已收录，选用规范地址 `https://lolicode.com/`，最近一次记录的抓取为 11 月 6 日 16:03:58，Googlebot 智能手机版。当前会话搜索「LoliCode 官网」时，第一页 10 个网页结果中未出现官网，仅作为一次结果观察。论坛地图已于 11 月 12 日读取，发现 52 页。产品地图旧读数为 11 月 8 日发现 1 页，早于三篇指南发布。本次在 Google 和 Bing 各提交一次 11 月 11 日实质更新后的 `/sitemap-desktop.xml`。Google 11 月 13 日处理成功，发现 4 个网页；Bing 11 月 13 日已接收并显示 Processing，旧读数仍为 11 月 5 日发现 1 页。Bing 论坛地图为 11 月 4 日读取成功、发现 50 页，未重复提交论坛地图。Google 网址检查显示此前不认识 Windows AI 编程指南，官方请求已将该指南加入优先抓取队列；待后续确认是否收录。Yandex 已授权站点地图面板仍为只读；搜狗历史提交不重发。360、神马、百度配额或平台权限没有可确认的新证据。2345 官方仍只找到网址导航申请说明。
+
+Google 网页报告实际图表覆盖 10 月 19 日至 11 月 10 日。全站 8 次展示、1 次点击、CTR 12.5%；首页 4 次展示、1 次点击、据此计算 CTR 25%。图片搜索同期 0 次展示、0 次点击，尚无首页图标或主图实际搜索展示证据。生成式 AI 报告同期全站 4 次展示，其中首页 3 次，与历史基线一致。Bing 网页报告同日期覆盖首页 5 次展示、2 次点击、CTR 40%、平均排名 4.60。Bing AI Performance 图表覆盖 10 月 20 日至 11 月 10 日，10 月 26 日有 2 次引用，页面明细两次均为 `/resources`，与既有记录一致。报告未提供可确认的推荐流量或访客。
+
+`measure-search-traffic.py` 统计 10 月 30 日至 11 月 12 日首页可识别搜索来源 19 次请求（Google 10、Bing 1、百度 8），11 月 12 日为 0。日志首日从 00:09:42 开始。三篇指南同口径的可识别搜索来源请求合计 0，首页识别到的七种 AI 来源请求合计 0。统计覆盖不完整，未采集搜索词或个人信息。继续观察新指南与品牌词，未改生产首页内容。
+
+
+### 2026-11-14 运行更新
+
+首页和产品地图 SHA256 仍匹配 `20261111-search-guides-v1`，线上 Nginx 配置与 11 月 13 日（含稳定版下载路由）一致，Nginx、PHP-FPM 均 active。标题、摘要、canonical、GitHub 官方发布仓库回链、三篇指南内链、Organization.logo、WebPage.primaryImageOfPage、Open Graph 图片及稳定 favicon 均核对。robots 通配允许公开页和图片，管理、账户和 API 路径仍受限。官网、三篇指南、三份地图、搜狗及 Yandex 验证文件均返回 200。产品地图含 4 个规范地址和 8 条图片引用（6 个不同图片地址）；论坛子地图由 52 变为 54 条地址，有 36 个更新时间。首页和指南模拟 Googlebot、bingbot、OAI-SearchBot 访问均为 200，模拟 Googlebot-Image 访问 favicon 和 6 个地图图片地址均为 200。此项是可访问性检查。DeepSeek、ZCode 官方资料仍未提供可核实的专用爬虫标识。
+
+08:45 定时任务正常触发，版本 1.1.1 的摘要无变化，IndexNow 为 `unchanged`。百度仍为 `transport_failed`，服务退出码 3；无凭据 HTTPS 探测仍报证书主机名不匹配。百度公开文档仍指向 HTTP，未发现官方替代 HTTPS 地址，未改变安全提交条件。下一次定时为 11 月 15 日 08:45。Google 两份地图仍处理成功：产品地图最后读取 11 月 13 日、发现 4 页，论坛地图最后读取 11 月 12 日、发现 52 页。两数是地图发现数，Windows 编程指南的实际索引本轮未重查。Bing 本轮从 Edge 跳转至 Sign In；11 月 13 日产品地图 Processing 属于历史状态。本轮未核实 Bing 网页、AI 或地图处理数据，Yandex、360、搜狗、神马及百度账户配额也无新确认。2345 官方页面仍仅提供网址导航申请。未重复提交。
+
+本次实际 Google 搜索「LoliCode 官网」第一页的 10 条网页结果中未见官网。Search Console 网页图表覆盖 10 月 19 日至 11 月 10 日，全站 8 次展示、1 次点击，CTR 12.5%；首页明细切换超时，本轮不重报首页旧数。生成式 AI 报告同期为全站 4 次展示、首页 3 次，与已记基线相同。图片筛选超时，本轮没有新的图片搜索展示或收录证据。
+
+`measure-search-traffic.py` 统计 10 月 31 日至 11 月 13 日首页可识别搜索来源 13 次请求（Google 6、Bing 1、百度 6），其中 11 月 13 日为 Google 1 次。相对昨日滚动窗口移出 10 月 30 日的 7 次、加入 11 月 13 日的 1 次。首日日志从 00:00:30 起；同口径三篇指南可识别搜索来源合计 0，首页七种可识别 AI 来源合计 0。日志覆盖与来源识别有限，统计为请求。暂无证据支持改写标题、摘要或调整公开抓取规则。
+
+### 2026-11-15 运行更新
+
+首页与产品地图 SHA256 匹配 `20261111-search-guides-v1`，生产片段仍为 `1796ac5770ace316e1a54379c3c0f9bf9806d99b2963c79b4e2a8b4d34d5a5c2`。Nginx 与 PHP-FPM 均 active，Nginx 配置检查通过。核对标题、描述、UTF-8、canonical、三篇指南、GitHub 发布仓库双向链接、Organization.logo、WebPage.primaryImageOfPage、Open Graph 图片及稳定 favicon。产品地图为 4 个规范地址、8 条图片引用（6 个不同图片地址）；论坛子地图为 55 个地址、37 个可靠日期，新增加入 11 月 14 日的 3D 高斯泼溅文章。robots 通配允许公开页和图片，保留管理、账户及 API 等限制。Googlebot、bingbot、OAI-SearchBot 模拟访问官网及三篇指南全为 200，Googlebot-Image 模拟访问 favicon 和 6 张地图图片全为 200，均只验证请求可访问性。DeepSeek 和 ZCode 官方资料未提供可核实的专用爬虫标识。
+
+现有 08:45 任务识别到 v1.1.2，IndexNow 返回 HTTP 200 并接收首页 1 个网址，下一次计划为 11 月 16 日 08:45。百度继续 `transport_failed`，服务退出码 3。服务器无凭据探测在 HTTP 前仍报百度提交主机证书名称不匹配，官方说明仍指向 HTTP，保留严格 TLS。Google 产品地图 11 月 13 日读取成功、发现 4 页；论坛地图 11 月 14 日读取成功、发现 55 页。Bing 入口要求登录，本轮未取得地图处理、网页或 AI Performance 新数据。神马入口显示登录表单，验证文件 HTTPS 200，HTTP 仍 301 到 HTTPS，后台验证状态未确认。Yandex 本次进入公开欢迎页，地图工具是否仍只读未确认。搜狗与 Yandex 的验证文件 HTTPS 200，保留搜狗既有提交。2345 官方页面仍仅提供网址导航申请说明。百度配额和 360 备案权限未获新确认。本轮没有额外提交。
+
+Search Console 使用已授权的 `https://lolicode.com/` 网址前缀属性。三个月报告的实际图表覆盖 10 月 19 日至 11 月 12 日。网页搜索全站 8 次展现、1 次点击、CTR 12.5%，与上一轮相同；首页明细切换超时。图片搜索全站 0 次展现、0 次点击，仍无图标或主图展示证据。生成式 AI 同期全站 4 次展现，首页 3 次。现有 Edge 会话实际查询「LoliCode 官网」，第一页 10 条网页结果中仍未看到官网。该次观察用来帮助比较品牌可见性，不能代表其他地区或用户。Windows 指南实际收录本轮未核实；地图发现数按平台报告记录。
+
+`measure-search-traffic.py` 汇总 11 月 1–14 日首页可识别搜索来源 15 次请求（Google 10、Bing 1、百度 4）。11 月 14 日为 Google 5 次，滚动窗口移出 10 月 31 日的 3 次。三篇指南可识别搜索来源合计 0，首页与三篇指南可识别的七种 AI 来源均为 0。首日日志从 00:00:35 起，来源识别覆盖有限，口径为请求。保存的汇总见 `tmp/search-traffic-2026-11-15.json` 和 `tmp/search-traffic-2026-11-15-guides-ai.json`。持续观察，今日结果没有支持改写标题或描述的新增证据。
+
+### 2026-11-16 论坛地图索引更新时间修复
+
+连续三次读取 `/sitemap.xml` 时，索引条目的 `lastmod` 都等于请求时刻，且三次子地图字节完全相同。按 [Sitemap 索引规范](https://www.sitemaps.org/protocol.html#index)，该字段可省略，存在时应记录子地图的实际修改时间。FoF 的内存模式现在不给按请求生成的分片提供日期，XML 写入器在收到空日期时省略字段。有可靠日期的条目继续写入。PHP CLI 用两个分片验证了空日期和已知日期；预览验证 24 条网址，比较时仅归一化了测试站已有的六条动态日期。预览原文件已恢复。
+
+正式论坛备份 `backup-20261116T020712Z-bba03e67` 成功后持既有维护锁发布。正式索引连续读取一致，SHA256 为 `1c851a5a0a2f2e445b50812a60c570a11ddefe332b4fdf91d8e365156db72463`，子地图完全保留原字节及 56 条网址、38 个更新时间，其中新增 11 月 15 日的 Vulkan 文章。服务器外复核官网、社区、robots、三份地图和编程指南均为 200，Nginx、PHP-FPM active，维护已关闭。修改了 FoF 的 `Deploy/StoredSet.php`、`Sitemap/Sitemap.php`、`Deploy/Memory.php`；私有批次 `/root/lolicode-forum-sitemap-index-20261116/` 含源码快照和回执。从该目录用 `python3 deploy.py restore-production` 可在文件仍匹配本批次时回退。对应本机脚本为 `D:/projectGithub/lolicode.com/deploy/forum-sitemap-index-20261116/deploy.py`。Composer 重装或升级 FoF 后重新检查实际生效逻辑。
+
+产品首页、产品地图和生产 Nginx 片段的 SHA256 延续昨日基线。核对了标题、描述、规范链接、首页到三篇指南的可阅读入口、GitHub 官方发布仓库回链、Organization.logo、WebPage.primaryImageOfPage、Open Graph 图片与稳定 favicon。产品地图含 4 个规范地址、8 条图片引用及 6 个不同图片地址。robots 通配开放公开页和图片，保留管理、账户、API 路径限制。19 次模拟爬虫请求均为 200，仅记录本次请求的可访问性。DeepSeek 和 ZCode 的公开文档未提供可核实的专用爬虫标识。
+
+既有 08:45 任务已执行，v1.1.2 摘要无变化，IndexNow `unchanged`，上次成功回执为 11 月 15 日 HTTP 200。百度 `transport_failed`，服务退出码 3。无凭据严格 TLS 请求仍因证书主机名不匹配而失败。百度有文档列出同一主机的 HTTPS 入口，未发现可核实的替代主机。下一次为 11 月 17 日 08:45。Bing 入口仍要求登录。搜狗、神马、Yandex 验证文件 HTTPS 200，神马 HTTP 跳转至同一 HTTPS 验证文件。2345 官方仍只列网址导航申请。未获得新的百度地图配额、360 备案权限、搜狗提交状态、神马认证或 Yandex 地图恢复证据。本轮没有额外提交。
+
+Search Console 网页报告覆盖 10 月 19 日至 11 月 13 日，全站 8 次展现、1 次点击、CTR 12.5%。浏览器控制中断，本轮没有取得新的图片、AI、地图处理状态或首页筛选数据。Bing 网页、地图、AI Performance 待授权会话可用时复核。公开搜索聚合仍返回根域旧论坛缓存，无法据此判断今天 Google 品牌词排名。
+
+`measure-search-traffic.py` 汇总 11 月 2–15 日首页可识别搜索来源 15 次请求（Google 10、Bing 1、百度 4），与上一滚动窗口相同。11 月 15 日为 Google 和百度各 1 次。三篇指南可识别的搜索来源请求合计 0，首页和指南的七种可识别 AI 来源请求均为 0。首日日志从 00:01:30 起，统计口径为可识别请求。汇总见 `tmp/search-traffic-2026-11-16.json` 与 `tmp/search-traffic-2026-11-16-guides-ai.json`。

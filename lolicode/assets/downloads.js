@@ -2,7 +2,7 @@
   "use strict";
   // Page metadata selects a named profile, never an arbitrary feed or host.
   const profiles = {
-    tools: { feed: "./updates/latest.json" },
+    tools: { feed: "./updates/stable.json" },
     home: { feed: "/downloads/updates/latest.json" },
   };
   const profileName =

@@ -26,4 +26,22 @@
       <image:loc>https://lolicode.com/desktop-assets/companion-v3-20261119-companion.webp</image:loc>
     </image:image>
   </url>
+  <url>
+    <loc>https://lolicode.com/guides/anime-ai/</loc>
+    <lastmod>2026-11-11</lastmod>
+    <image:image>
+      <image:loc>https://lolicode.com/desktop-assets/companion.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://lolicode.com/guides/ai-roleplay/</loc>
+    <lastmod>2026-11-11</lastmod>
+  </url>
+  <url>
+    <loc>https://lolicode.com/guides/windows-ai-coding/</loc>
+    <lastmod>2026-11-11</lastmod>
+    <image:image>
+      <image:loc>https://lolicode.com/desktop-assets/workbench-cream.jpg</image:loc>
+    </image:image>
+  </url>
 </urlset>

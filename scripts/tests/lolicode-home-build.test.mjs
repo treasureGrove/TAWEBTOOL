@@ -96,13 +96,14 @@ test("missing source markers stop a build instead of silently producing a broken
     assert.throws(() => renderHome(invalid), /official homepage Open Graph URL/);
   }
 });
-test("builder emits only the homepage assets and can refresh its own directory", async () => {
+test("builder emits the homepage, guides and allowlisted assets and can refresh its own directory", async () => {
   await tempDirectory(async (directory) => {
     const result = await buildHome({ outDirectory: directory });
-    assert.equal(result.files.length, 43);
+    assert.equal(result.files.length, 47);
     assert.deepEqual((await readdir(directory)).sort(), [
       ".lolicode-home-build.json",
       "desktop-assets",
+      "guides",
       "index.html",
       "sitemap-desktop.xml",
     ]);
@@ -141,6 +142,7 @@ test("builder emits only the homepage assets and can refresh its own directory",
         "maid.png",
         "motion.js",
         "rankings",
+        "search-guides.css",
         "site-icon-192.png",
         "site-icon-512.png",
         "site-icon.png",
@@ -180,6 +182,33 @@ test("builder emits only the homepage assets and can refresh its own directory",
       await readFile(path.join(directory, "index.html"), "utf8"),
       /href="https:\/\/lolicode\.com\/community"/,
     );
+  });
+});
+
+test("product sitemap and homepage link to the three canonical guide documents", async () => {
+  await tempDirectory(async (directory) => {
+    await buildHome({ outDirectory: directory });
+    const slugs = ["anime-ai", "ai-roleplay", "windows-ai-coding"];
+    const homepage = await readFile(path.join(directory, "index.html"), "utf8");
+    const sitemap = await readFile(path.join(directory, "sitemap-desktop.xml"), "utf8");
+    assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]), [
+      "https://lolicode.com/",
+      ...slugs.map((slug) => `https://lolicode.com/guides/${slug}/`),
+    ]);
+    const titles = new Set();
+    for (const slug of slugs) {
+      const route = `/guides/${slug}/`;
+      const url = `https://lolicode.com${route}`;
+      const guide = await readFile(path.join(directory, route.slice(1), "index.html"), "utf8");
+      assert.ok(homepage.includes(`href="${route}"`));
+      assert.ok(guide.includes(`rel="canonical" href="${url}"`));
+      assert.ok(guide.includes(`property="og:url" content="${url}"`));
+      assert.ok(guide.includes('href="/#download"'));
+      assert.match(guide, /<h1>[^<]+<\/h1>/);
+      assert.doesNotMatch(guide, /<script\b|\bnoindex\b|name="keywords"/i);
+      titles.add(guide.match(/<title>([^<]+)<\/title>/)?.[1]);
+    }
+    assert.equal(titles.size, slugs.length);
   });
 });
 test("builder refuses a non-empty unowned output and preserves its contents", async () => {

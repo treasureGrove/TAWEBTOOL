@@ -19,7 +19,9 @@
 不等同于完整的 JavaScript / MCP 插件宿主。macOS / Linux 仍待发布验收。
 WorkBuddy、DeepSeek Harness、ZCode 与 MiMo 可复用聚合模型配置；
 用量按实际本机记录读取，缺字段不记作零费用，也不当作官方账单。
-UE 工具应用、酒馆应用、高级记忆和语音明确标注为规划。下载入口只从
+UE 工具应用、高级记忆和语音明确标注为规划。酒馆和桌宠已在 Windows 正式版提供，
+使用说明见官网的 [二次元 AI](https://lolicode.com/guides/anime-ai/) 和
+[角色聊天](https://lolicode.com/guides/ai-roleplay/) 指南。下载入口只从
 `updates/latest.json` 读取 Windows x64 安装包与可选便携包，不为未发布平台生成链接。
 发布服务不可用时禁用下载入口并提供重试，不回退到猜测的包地址。
 
@@ -51,7 +53,8 @@ node --test scripts/tests/lolicode-downloads.test.mjs scripts/tests/lolicode-hom
 并把图片、样式与脚本统一指向 `/desktop-assets/`。输出目录只能为空目录或
 本构建器已经标记的目录；不会删除其它文件。
 
-发布时只上传输出的 `index.html` 与 `desktop-assets/`，不要上传本地归属标记
+根域构建输出包括 `index.html`、`sitemap-desktop.xml`、`desktop-assets/` 与
+`guides/`。根域部署按当前批次的文件清单上传，不要上传本地归属标记
 `.lolicode-home-build.json`。服务器需要独立配置根首页与静态路径，保留社区路由；
 构建脚本不修改服务器、不部署或提交 Git。
 

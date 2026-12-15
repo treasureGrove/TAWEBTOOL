@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 角色聊天与酒馆：角色卡、本地陪伴模型｜LoliCode</title>
+  <meta name="description" content="在 Windows 版 LoliCode 酒馆进行 AI 角色聊天与角色扮演。了解内置角色、自定义角色卡、世界书，以及本地陪伴模型的下载、显卡要求和限制。">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://lolicode.com/guides/ai-roleplay/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="AI 角色聊天与酒馆｜LoliCode">
+  <meta property="og:description" content="用角色卡开始故事，了解渠道模型与本地陪伴模型的区别。">
+  <meta property="og:url" content="https://lolicode.com/guides/ai-roleplay/">
+  <meta property="og:image" content="https://lolicode.com/desktop-assets/site-icon-512.png">
+  <link rel="icon" href="/desktop-assets/site-icon-192.png" sizes="192x192" type="image/png">
+  <link rel="stylesheet" href="/desktop-assets/site.css?v=a72350d4466ec249">
+  <link rel="stylesheet" href="/desktop-assets/search-guides.css?v=20261111">
+</head>
+<body class="guide-page">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header class="guide-header guide-frame">
+    <a class="guide-brand" href="/"><img src="/desktop-assets/site-icon-192.png" width="32" height="32" alt="">LoliCode</a>
+    <nav aria-label="官网导航"><a href="/#guides-title">使用指南</a><a href="/#download">Windows 下载</a><a href="/all">社区</a></nav>
+  </header>
+  <main id="main" class="guide-frame">
+    <div class="guide-hero">
+      <p class="guide-kicker">LOLICODE 官方指南 · 酒馆</p>
+      <h1>AI 角色聊天：用酒馆写一段自己的故事</h1>
+      <p>酒馆是 LoliCode 的角色扮演入口。你可以选一个内置角色开始聊天，也可以导入角色卡，把人物性格、开场和世界观放进自己的故事。</p>
+      <div><a class="button button-primary" href="/#download">下载 Windows 版</a></div>
+    </div>
+    <article class="guide-article">
+      <section>
+        <h2>从第一轮角色对话开始</h2>
+        <ol>
+          <li>打开 Windows 版 LoliCode，从应用导航进入「酒馆」。</li>
+          <li>想快速试用，先选内置角色；已有角色卡时，用「导入角色卡」，先核对人物设定和开场白。世界书适合放地点、阵营和故事约定。</li>
+          <li>为故事选择模型。第一句可直接写情境，例如「你是旧书店的管理员，我带来一本没有署名的地图，请从我们见面开始。」</li>
+        </ol>
+        <p>想换方向时可另开故事。不同模型会呈现不同的口吻；角色卡和世界书会影响生成，但不能保证每轮都严格遵守设定。</p>
+      </section>
+      <section>
+        <h2>本地 AI 陪伴模型与渠道模型怎么选？</h2>
+        <h3>优先试用已有的渠道</h3>
+        <p>如果已经配置了可用的模型渠道，可以在酒馆选择它。使用云端渠道时，生成请求由所选服务处理，额度和费用按该渠道计算。</p>
+        <h3>想把角色生成留在电脑上</h3>
+        <p>符合要求的 Windows x64 电脑可在「酒馆 → 本地陪伴模型」启用本地模型，无需为本地生成提供 API Key。首次需要联网下载约 6.36 GB，当前要求支持所需 CUDA 运行时的 NVIDIA 显卡、约 6 GB 或更多显存，建议 16 GB 系统内存并预留 16 GB 磁盘空间。生成失败时不会自动改用云端模型。</p>
+        <p>模型的上下文长度有限，长故事中较早的内容可能不会传入本轮生成；保存的故事不会因此删除。使用完可以释放显存，下次需要时再启动。</p>
+      </section>
+      <section>
+        <h2>想要桌面看板娘，还是角色故事？</h2>
+        <p>看板娘适合在桌面停靠和查看任务状态；酒馆适合用文字推进角色故事。<a href="/guides/anime-ai/">了解二次元 AI 与 Windows 桌宠</a>，或返回 <a href="/#download">LoliCode 官方下载</a>。</p>
+      </section>
+    </article>
+  </main>
+  <footer class="guide-footer guide-frame"><a href="/">LoliCode 官网</a> · <a href="/all">交流社区</a></footer>
+</body>
+</html>
