@@ -15,3 +15,5 @@ jobs:
       - run: node --check scripts/gen_sitemap.js
       - run: python3 scripts/check_search_index.py
       - run: python3 -m unittest discover -s scripts/tests -p 'test_search_index.py'
+
+      - run: node --test scripts/tests/wiki_sync.test.mjs

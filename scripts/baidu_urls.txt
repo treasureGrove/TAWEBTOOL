@@ -205,3 +205,4 @@ https://tools.treasuregrove.art/tools_html/watermark_remover.html
 https://tools.treasuregrove.art/tools_html/minimax_octopus.html
 https://tools.treasuregrove.art/tools_html/spring-ride.html
 https://tools.treasuregrove.art/tools_html/resident_evil.html
+https://tools.treasuregrove.art/tools_html/qwen_tea.html

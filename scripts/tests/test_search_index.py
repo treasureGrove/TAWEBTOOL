@@ -118,17 +118,22 @@ class SearchIndexTest(unittest.TestCase):
         mock = self.root / 'bin'
         mock.mkdir()
         curl = mock / 'curl'
-        curl.write_text('#!/bin/sh\nprintf \'{"success":10,"remain":0}\'\n')
+        calls = self.root / 'mock_push_calls.log'
+        curl.write_text('#!/bin/sh\nprintf "called\\n" >> "$MOCK_PUSH_CALLS"\nprintf \'{"success":10,"remain":0}\'\n')
         curl.chmod(0o755)
         state = self.root / 'logs/baidu_push.state'
         state.parent.mkdir()
         urls = (self.root / 'scripts/baidu_urls.txt').read_text().splitlines()
         state.write_text(str(len(urls) - 7))
-        env = dict(os.environ, PATH=str(mock) + ':' + os.environ['PATH'], BAIDU_NO_MAIL='1', BAIDU_MAX_PUSH='50', BAIDU_PUSH_ENDPOINT='http://baidu.invalid/test')
+        env = dict(os.environ, PATH=str(mock) + ':' + os.environ['PATH'], BAIDU_NO_MAIL='1', BAIDU_MAX_PUSH='50', BAIDU_PUSH_ENDPOINT='http://baidu.invalid/test', MOCK_PUSH_CALLS=str(calls))
         for _ in range(2):
             subprocess.run([str(self.root / 'scripts/baidu_push.sh')], env=env, check=True, capture_output=True)
         self.assertEqual(state.read_text().strip(), '3')
-        self.assertEqual(len((state.parent / 'baidu_push.last.log').read_text().splitlines()), 2)
+        lines = (state.parent / 'baidu_push.last.log').read_text().splitlines()
+        self.assertEqual(len([line for line in lines if line.startswith('OK: ') and 'sitemap/queue URLs' in line]), 2)
+        self.assertEqual(len([line for line in lines if ' push ' in line]), 1)
+        self.assertEqual(len([line for line in lines if line.endswith(' Done.')]), 1)
+        self.assertEqual(calls.read_text().splitlines(), ['called'])
         pushed = [line.strip() for line in (state.parent / 'baidu_push_email.last.txt').read_text().splitlines()
                   if line.startswith('  https://')]
         self.assertEqual(pushed, urls[-7:] + urls[:3])

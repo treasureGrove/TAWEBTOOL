@@ -26,7 +26,7 @@ export WIKI_PRESCREEN_MIN="${WIKI_PRESCREEN_MIN:-2}"
 status=0
 /usr/local/bin/node scripts/wiki_collect.mjs > "$RUN_LOG" 2>&1 || status=$?
 
-if command -v chown >/dev/null 2>&1 && [ -f data/ta_wiki_entries.json ]; then
+if [ -z "${WIKI_ENTRIES_FILE:-}" ] && command -v chown >/dev/null 2>&1 && [ -f data/ta_wiki_entries.json ]; then
   chown www:www data/ta_wiki_entries.json 2>/dev/null || true
 fi
 

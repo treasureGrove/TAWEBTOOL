@@ -1,0 +1,101 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {validateSnapshot, readSnapshot, readSources, protectSnapshot,writeSnapshotAtomic} from '../wiki_snapshot.mjs';
+import {syncWiki,preflightWiki} from '../wiki_git_sync.mjs';
+const item=(id,quality='ai-draft')=>({id,title:id,source:'rss',sourceId:'source',sourceUrl:'https://example.invalid/'+id,summary:'a good summary',content:'a solid technical article',quality,aiModel:'test',aiUpdatedAt:'2026-12-21'});
+const serial=x=>JSON.stringify(x,null,2)+'\n';
+const git=(d,...args)=>execFileSync('git',['-C',d,'-c','core.autocrlf=false',...args],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+test('live snapshot and actual source JSON validate',async()=>{
+ assert.ok((await readSnapshot('data/ta_wiki_entries.json')).length>0);
+ assert.ok((await readSources('data/wiki_sources.json')).sources.length);
+});
+test('protect fallback and missing IDs while preserving a new record',()=>{
+ const old=[item('a'),item('b')];
+ const changed={...item('a','draft'),summary:'bad',content:'raw fallback',aiUpdatedAt:'2026-12-23'};
+ const next=protectSnapshot(old,[changed,item('c','draft')]);
+ assert.equal(next.entries.length,3);
+ assert.deepEqual(next.entries.find(x=>x.id==='a'),old[0]);
+ assert.deepEqual(next.entries.find(x=>x.id==='b'),old[1]);
+ assert.deepEqual(next.entries.find(x=>x.id==='c'),item('c','draft'));
+ assert.throws(()=>protectSnapshot(old,[{...item('a'),sourceUrl:'https://other.invalid/a'}]),/identity/);
+ assert.throws(()=>validateSnapshot([]),/empty/);
+ assert.throws(()=>validateSnapshot([item('a'),item('a')]),/duplicate/);
+});
+test('atomic last-good remains unchanged on invalid or conflicting writes',async()=>{
+ const dir=await fs.mkdtemp(path.join(os.tmpdir(),'wiki-atomic-test-'));
+ const file=path.join(dir,'snapshot.json'); const initial=[item('a')];
+ try{
+  const b=Buffer.from(serial(initial)); await fs.writeFile(file,b);
+  await assert.rejects(writeSnapshotAtomic(file,[]));
+  await assert.rejects(writeSnapshotAtomic(file,[item('b')],Buffer.from('old')),/concurrently/);
+  assert.deepEqual(await fs.readFile(file),b);
+  await writeSnapshotAtomic(file,[...initial,item('b')],b);
+  assert.equal((await readSnapshot(file)).length,2);
+ }finally{await fs.rm(dir,{recursive:true,force:true})}
+});
+async function fixture(){
+ const dir=await fs.mkdtemp(path.join(os.tmpdir(),'wiki-sync-test-'));
+ const remote=path.join(dir,'remote.git'), seed=path.join(dir,'seed'), site=path.join(dir,'site');
+ await Promise.all([fs.mkdir(remote),fs.mkdir(seed),fs.mkdir(site)]);
+ git(remote,'init','--bare');git(seed,'init','-b','main');
+ git(seed,'config','user.name','test');git(seed,'config','user.email','test@example.invalid');
+ await fs.mkdir(path.join(seed,'data'));
+ const old=[item('a')], next=[...old,item('b','draft')];
+ await fs.writeFile(path.join(seed,'data','ta_wiki_entries.json'),serial(old));
+ await fs.writeFile(path.join(seed,'unrelated.txt'),'keep');
+ git(seed,'add','.');git(seed,'commit','-m','base');git(seed,'remote','add','origin',remote);git(seed,'push','-u','origin','main');
+ const liveFile=path.join(site,'wiki.json'),beforeFile=path.join(site,'before.json'),stagedFile=path.join(site,'stage.json');
+ await fs.writeFile(liveFile,serial(old));await fs.writeFile(beforeFile,serial(old));await fs.writeFile(stagedFile,serial(next));
+ return {dir,remote,seed,site,old,next,opts:{remote,liveFile,beforeFile,stagedFile,userName:'test',userEmail:'test@example.invalid',workingRoot:dir,testLocal:true}};
+}
+test('isolated Git sync only commits Wiki, preserves unrelated source, confirms identical bytes',async()=>{
+ const f=await fixture();try{
+  const r=await syncWiki(f.opts);assert.equal(r.count,2);
+  assert.equal(git(f.seed,'ls-remote','origin','refs/heads/main').split(/\s+/)[0],r.commit);
+  git(f.seed,'fetch','origin','main');
+  assert.equal(git(f.seed,'show','FETCH_HEAD:unrelated.txt'),'keep');
+  assert.equal(git(f.seed,'diff-tree','--no-commit-id','--name-only','-r','FETCH_HEAD'),'data/ta_wiki_entries.json');
+  assert.equal(await fs.readFile(f.opts.liveFile,'utf8'),serial(f.next));
+  assert.equal(git(f.seed,'show','FETCH_HEAD:data/ta_wiki_entries.json'),serial(f.next).trim());
+ }finally{await fs.rm(f.dir,{recursive:true,force:true})}
+});
+test('remote divergent Wiki refuses sync and leaves last-good live',async()=>{
+ const f=await fixture();try{
+  await fs.writeFile(path.join(f.seed,'data','ta_wiki_entries.json'),serial([item('a'),item('remote-edit')]));
+  git(f.seed,'add','data');git(f.seed,'commit','-m','remote editor');git(f.seed,'push');
+  await assert.rejects(syncWiki(f.opts),/Remote Wiki differs/);
+  assert.equal(await fs.readFile(f.opts.liveFile,'utf8'),serial(f.old));
+ }finally{await fs.rm(f.dir,{recursive:true,force:true})}
+});
+test('concurrent remote commit rejects non-fast-forward and leaves last-good live',async()=>{
+ const f=await fixture();try{
+  await assert.rejects(syncWiki({...f.opts,beforePush:async()=>{
+   await fs.writeFile(path.join(f.seed,'unrelated.txt'),'concurrent edit');git(f.seed,'add','unrelated.txt');git(f.seed,'commit','-m','concurrent');git(f.seed,'push');
+  }}));
+  assert.equal(await fs.readFile(f.opts.liveFile,'utf8'),serial(f.old));
+ }finally{await fs.rm(f.dir,{recursive:true,force:true})}
+});
+test('concurrent live edit is not overwritten',async()=>{
+ const f=await fixture();try{
+  const other=[item('a'),item('local-edit')];
+  await assert.rejects(syncWiki({...f.opts,beforePush:async()=>fs.writeFile(f.opts.liveFile,serial(other))}),/Live changed before push/);
+  assert.equal(await fs.readFile(f.opts.liveFile,'utf8'),serial(other));
+ }finally{await fs.rm(f.dir,{recursive:true,force:true})}
+});
+
+test('preflight prevents collector/pending overwrite after push succeeds but publish fails',async()=>{
+ const f=await fixture();try{
+  const opt={remote:f.remote,liveFile:f.opts.liveFile,workingRoot:f.dir,testLocal:true};
+  assert.equal((await preflightWiki(opt)).count,1);
+  await assert.rejects(syncWiki({...f.opts,afterPush:async()=>{throw new Error('simulated post-push failure')}}),/post-push failure/);
+  assert.equal(await fs.readFile(f.opts.liveFile,'utf8'),serial(f.old));
+  assert.equal(await fs.readFile(f.opts.beforeFile,'utf8'),serial(f.old));
+  assert.equal(await fs.readFile(f.opts.stagedFile,'utf8'),serial(f.next));
+  await assert.rejects(preflightWiki(opt),/preserve pending and last-good/);
+  git(f.seed,'fetch','origin','main');assert.equal(git(f.seed,'show','FETCH_HEAD:data/ta_wiki_entries.json'),serial(f.next).trim());
+ }finally{await fs.rm(f.dir,{recursive:true,force:true})}
+});

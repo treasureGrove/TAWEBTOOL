@@ -31,57 +31,16 @@ export WIKI_AI_MAX_ENTRIES="${WIKI_AI_MAX_ENTRIES:-40}"
 export WIKI_PRESCREEN_MIN="${WIKI_PRESCREEN_MIN:-2}"
 export WIKI_NOTIFY_EMAIL="${WIKI_NOTIFY_EMAIL:-1324236706@qq.com}"
 
+# Lock the entire original 03:17 job; do not use the dirty deployment checkout for pull/push.
+exec 9>/run/lock/tawebtool-wiki-maintainer.lock
+flock -n 9 || { echo "[wiki] another maintainer is running; skipping"; exit 75; }
+# If the prior push advanced Git but publish failed, keep last-good and pending intact.
+if ! /usr/local/bin/node "$SCRIPT_DIR/wiki_git_sync.mjs" --preflight "$SITE" > "$LOG_DIR/wiki_git_preflight.last.log" 2>&1; then
+  cat "$LOG_DIR/wiki_git_preflight.last.log" >&2
+  exit 1
+fi
 sync_git_after_update() {
-  if ! command -v git >/dev/null 2>&1 || [ ! -d "$SITE/.git" ]; then
-    echo "- Git sync: skipped, git repository not found"
-    return 0
-  fi
-
-  git config user.name "${GIT_AUTHOR_NAME:-treasure-grove}" >/dev/null
-  git config user.email "${GIT_AUTHOR_EMAIL:-1324236706@qq.com}" >/dev/null
-
-  if git remote get-url origin >/dev/null 2>&1; then
-    pull_out="$(git pull --rebase --autostash origin "$(git branch --show-current)" 2>&1)" || {
-      echo "- Git sync: pull --rebase failed"
-      printf '%s\n' "$pull_out" | tail -n 12 | sed 's/^/    /'
-      echo "    常见原因：工作区存在会被合并覆盖的未跟踪文件（手工部署留下的同名文件）。"
-      echo "    处理方式：确认这些文件内容后移走或纳入仓库，再重跑；不要用 git clean 直接删。"
-      return 1
-    }
-  fi
-
-  # 只提交采集流水线自己产出的文件，这里必须保持最小集合。
-  # 2026-07-05 的布局回归就是因为旧版把 css/js/tools_html 也一起 git add，
-  # 把当时工作区里尚未提交的前端改版（flex -> grid）混进了「自动更新」提交(8e12425)，
-  # 来源被提交信息掩盖，近三个月无人复核。前端与配置改动必须人工确认后单独提交。
-  git add -- data/ta_wiki_entries.json 2>/dev/null || true
-  git add -- assets/images/wiki 2>/dev/null || true
-
-  dirty="$(git status --porcelain -- css js tools_html scripts doc AGENTS.md .gitignore data/wiki_sources.json data/wiki_memory.json 2>/dev/null || true)"
-  if [ -n "$dirty" ]; then
-    echo "- Git sync: 检测到采集流水线之外的未提交改动，本次不提交："
-    printf '%s\n' "$dirty" | sed 's/^/    /'
-    echo "    请人工复核后单独提交这些前端/脚本/配置改动。"
-  fi
-
-  if git diff --cached --quiet; then
-    echo "- Git sync: no changes"
-    return 0
-  fi
-
-  git commit -m "自动更新 TA Wiki 知识库 $(date '+%F %T')" || {
-    echo "- Git sync: commit failed"
-    return 1
-  }
-
-  if git remote get-url origin >/dev/null 2>&1; then
-    git push origin "$(git branch --show-current)" || {
-      echo "- Git sync: push failed"
-      return 1
-    }
-  fi
-
-  echo "- Git sync: committed and pushed"
+  /usr/local/bin/node "$SCRIPT_DIR/wiki_git_sync.mjs" "$SITE" "$LOG_DIR/ta_wiki_entries.before.json" "$STAGED"
 }
 
 if [ -f data/ta_wiki_entries.json ]; then
@@ -90,8 +49,23 @@ else
   printf '[]\n' > "$LOG_DIR/ta_wiki_entries.before.json"
 fi
 
+# Collect into a same-directory private staged copy. Only publish after a confirmed Git push.
+STAGED="$(mktemp "$SITE/data/.ta-wiki-stage.XXXXXX")"
+trap 'rm -f -- "$STAGED"' EXIT
+cp -- data/ta_wiki_entries.json "$STAGED"
 status=0
-WIKI_NOTIFY_EMAIL="" "$SCRIPT_DIR/run_wiki_collect.sh" > "$COLLECT_STDOUT" 2>&1 || status=$?
+WIKI_ENTRIES_FILE="$STAGED" WIKI_NOTIFY_EMAIL="" "$SCRIPT_DIR/run_wiki_collect.sh" > "$COLLECT_STDOUT" 2>&1 || status=$?
+git_status=0
+GIT_SYNC_LOG="$LOG_DIR/wiki_git_sync.last.log"
+: > "$GIT_SYNC_LOG"
+if [ "$status" -eq 0 ]; then
+  # A pending copy permits recovery if push succeeds but local publish fails.
+  cp -- "$STAGED" "$LOG_DIR/ta_wiki_entries.sync-pending.json"
+  sync_git_after_update > "$GIT_SYNC_LOG" 2>&1 || git_status=$?
+else
+  git_status=1
+  echo "[wiki] sync skipped: collection failed" > "$GIT_SYNC_LOG"
+fi
 
 digest_status=0
 /usr/local/bin/node scripts/wiki_email_digest.mjs > "$EMAIL_DIGEST" 2>&1 || digest_status=$?
@@ -115,7 +89,9 @@ digest_status=0
 } > "$REPORT"
 
 opencode_status=0
-if command -v opencode >/dev/null 2>&1; then
+if [ "$status" -ne 0 ] || [ "$git_status" -ne 0 ]; then
+  echo "[wiki] OpenCode note skipped because Wiki update was not published" >> "$REPORT"
+elif command -v opencode >/dev/null 2>&1; then
   prompt="You are maintaining the TA Wiki in this project. Read data/ta_wiki_entries.json, data/wiki_sources.json, data/wiki_memory.json if present, and the latest collector log at logs/wiki_collect.last.log. Do not edit files in this scheduled run: never modify css/, js/, tools_html/, scripts/, AGENTS.md, data/wiki_sources.json or data/wiki_memory.json, because this daily job only commits data/ta_wiki_entries.json and any frontend or config change must be requested by the user and committed separately. Output only a concise maintenance note in Simplified Chinese Markdown covering: 1) newly collected useful graphics knowledge, 2) rejected or weak content patterns if visible, 3) whether the wiki page needs UI/framework improvements later, 4) next actions. Keep it practical for a technical artist."
   if command -v script >/dev/null 2>&1; then
     timeout 180s script -q -e -c "opencode run \"$prompt\" --auto -m deepseek/deepseek-flash --dir \"$SITE\"" "$OPEN_CODE_LOG" >/dev/null 2>&1 || opencode_status=$?
@@ -143,21 +119,12 @@ fi
   echo "- OpenCode status: $opencode_status"
 } >> "$REPORT"
 
-git_status=0
-if [ "$status" -eq 0 ]; then
-  {
-    echo
-    echo "## Git Sync"
-    sync_git_after_update
-  } >> "$REPORT" 2>&1 || git_status=$?
-else
-  git_status=1
-  {
-    echo
-    echo "## Git Sync"
-    echo "- Git sync: skipped because collection failed"
-  } >> "$REPORT"
-fi
+{
+  echo
+  echo "## Git Sync"
+  echo "- Git sync status: $git_status"
+  cat "$GIT_SYNC_LOG"
+} >> "$REPORT" 2>&1
 
 if command -v chown >/dev/null 2>&1; then
   chown -R www:www "$LOG_DIR" 2>/dev/null || true

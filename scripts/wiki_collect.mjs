@@ -5,12 +5,13 @@ import fsSync from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { readSnapshot, readSources, protectSnapshot, writeSnapshotAtomic } from './wiki_snapshot.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 loadDotEnv(path.join(ROOT, '.env'));
 
 const SOURCES_FILE = path.join(ROOT, 'data/wiki_sources.json');
-const ENTRIES_FILE = path.join(ROOT, 'data/ta_wiki_entries.json');
+const ENTRIES_FILE = process.env.WIKI_ENTRIES_FILE || path.join(ROOT, 'data/ta_wiki_entries.json');
 const MEMORY_FILE = path.join(ROOT, 'data/wiki_memory.json');
 const MAX_PER_SOURCE = Number(process.env.WIKI_MAX_PER_SOURCE || 8);
 const AI_API_KEY = process.env.WIKI_AI_API_KEY || process.env.DEEPSEEK_API_KEY || process.env.OPENCODE_DEEPSEEK_API_KEY || '';
@@ -666,6 +667,7 @@ async function enrichEntryWithAi(entry, memory) {
 
   const summary = String(result.summary || entry.summary || '').trim();
   const article = String(result.article || '').trim();
+  if (!String(result.summary || '').trim() || !article) throw new Error('AI enrichment did not return complete summary/article');
   const ta = Array.isArray(result.ta) ? result.ta.map((item) => String(item).trim()).filter(Boolean) : [];
 
   if (summary) entry.summary = textSlice(summary, 220);
@@ -1171,8 +1173,9 @@ async function ensureEntryImages(entries) {
 }
 
 async function main() {
-  const config = await readJson(SOURCES_FILE, { sources: [] });
-  const existing = await readJson(ENTRIES_FILE, []);
+  const config = await readSources(SOURCES_FILE);
+  const original = await fs.readFile(ENTRIES_FILE);
+  const existing = await readSnapshot(ENTRIES_FILE);
   const memory = await readJson(MEMORY_FILE, {});
   const sources = Array.isArray(config.sources) ? config.sources : [];
   sources.forEach((source) => {
@@ -1192,9 +1195,11 @@ async function main() {
 
   const knownIds = new Set(existing.map((item) => item.id).filter(Boolean));
   const enriched = await enrichEntriesWithAi(collected, memory, knownIds);
-  const merged = mergeEntries(existing, enriched, sources);
+  if (!collected.length) throw new Error('Collector produced no entries; retaining last-good snapshot');
+  const { entries: merged, preserved } = protectSnapshot(existing, mergeEntries(existing, enriched, sources));
+  console.log('[wiki] preserved last-good IDs: ' + preserved.length);
   await ensureEntryImages(merged);
-  await fs.writeFile(ENTRIES_FILE, JSON.stringify(merged, null, 2) + '\n', 'utf8');
+  await writeSnapshotAtomic(ENTRIES_FILE, merged, original);
   console.log(`[wiki] AI prefix cache: hit=${aiCacheHitTokens} miss=${aiCacheMissTokens} tokens`);
   console.log(`[wiki] wrote ${merged.length} entries to ${path.relative(ROOT, ENTRIES_FILE)}`);
 }
