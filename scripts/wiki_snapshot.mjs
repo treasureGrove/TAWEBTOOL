@@ -2,6 +2,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
 export const AI_FIELDS = ['summary','content','quality','aiModel','aiUpdatedAt'];
+// The five reviewed tutorials preserve their approved text during unattended AI collection.
+export const REVIEWED_WIKI_IDS = new Set(['webgpufundamentals-org-webgpu-lessons-webgpu-1dlut-html-bb34d8618b', 'webgpufundamentals-org-webgpu-lessons-webgpu-3dlut-html-bb884a97e1', 'webgpufundamentals-org-webgpu-lessons-webgpu-bind-group-layouts-html-e374027a5c', 'webgpufundamentals-org-webgpu-lessons-webgpu-camera-controls-html-d8bcee04a7', 'webgpufundamentals-org-webgpu-lessons-webgpu-compatibility-mode-html-8c8a8654ed']);
 const nonempty = x => typeof x === 'string' && x.trim().length > 0;
 export function validateSnapshot(entries, label='snapshot') {
   if (!Array.isArray(entries) || entries.length === 0) throw new Error(label + ': empty or invalid array');
@@ -39,7 +41,8 @@ export function protectSnapshot(previous, incoming) {
     if (['source','sourceId','sourceUrl'].some(key=>prior[key]!==e[key])) throw new Error('Source identity mismatch: '+e.id);
     // A known-good AI entry must not be replaced by collector fallback/raw material.
     const regression=prior.quality==='ai-draft' && (e.quality!=='ai-draft' || e.summary.length < prior.summary.length*0.6 || e.content.length < prior.content.length*0.8);
-    if (regression) { for(const key of AI_FIELDS) e[key]=prior[key]; preserved.push(e.id); }
+    const reviewedRewrite=prior.quality==='ai-draft' && REVIEWED_WIKI_IDS.has(e.id) && AI_FIELDS.some(key=>e[key]!==prior[key]);
+    if (regression || reviewedRewrite) { for(const key of AI_FIELDS) e[key]=prior[key]; preserved.push(e.id); }
     return e;
   });
   // Explicit source removal now needs human review, never an implicit fetch/config failure.

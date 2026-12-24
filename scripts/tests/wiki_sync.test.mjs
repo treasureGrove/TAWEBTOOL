@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
-import {validateSnapshot, readSnapshot, readSources, protectSnapshot,writeSnapshotAtomic} from '../wiki_snapshot.mjs';
+import {validateSnapshot, readSnapshot, readSources, protectSnapshot,writeSnapshotAtomic,REVIEWED_WIKI_IDS,AI_FIELDS} from '../wiki_snapshot.mjs';
 import {syncWiki,preflightWiki} from '../wiki_git_sync.mjs';
 const item=(id,quality='ai-draft')=>({id,title:id,source:'rss',sourceId:'source',sourceUrl:'https://example.invalid/'+id,summary:'a good summary',content:'a solid technical article',quality,aiModel:'test',aiUpdatedAt:'2026-12-21'});
 const serial=x=>JSON.stringify(x,null,2)+'\n';
@@ -98,4 +98,19 @@ test('preflight prevents collector/pending overwrite after push succeeds but pub
   await assert.rejects(preflightWiki(opt),/preserve pending and last-good/);
   git(f.seed,'fetch','origin','main');assert.equal(git(f.seed,'show','FETCH_HEAD:data/ta_wiki_entries.json'),serial(f.next).trim());
  }finally{await fs.rm(f.dir,{recursive:true,force:true})}
+});
+
+test('reviewed WebGPU tutorials preserve approved AI text while retaining refreshed metadata',()=>{
+ const old=[...REVIEWED_WIKI_IDS].map(id=>item(id));
+ assert.equal(old.length,5);
+ const incoming=old.map(e=>({...e,summary:e.summary+' changed',content:e.content+' changed',category:'refreshed',aiUpdatedAt:'2026-12-24'}));
+ const next=protectSnapshot(old,incoming);
+ assert.equal(next.preserved.length,5);
+ for(const e of next.entries){assert.equal(e.category,'refreshed');for(const key of AI_FIELDS) assert.equal(e[key],old.find(p=>p.id===e.id)[key]);}
+});
+test('ordinary AI updates and unchanged reviewed articles are not blocked',()=>{
+ const reviewed=item([...REVIEWED_WIKI_IDS][0]),other=item('normal');
+ const fresh={...other,summary:other.summary+' improved',content:other.content+' improved'};
+ const r=protectSnapshot([reviewed,other],[reviewed,fresh]);
+ assert.deepEqual(r.entries,[reviewed,fresh]);assert.deepEqual(r.preserved,[]);
 });
