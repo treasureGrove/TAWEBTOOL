@@ -1458,7 +1458,8 @@
       "后处理",
       "1D LUT",
       "纹理采样",
-      "色彩管线"
+      "色彩管线",
+      "色彩查找表"
     ],
     "summary": "WebGPU Fundamentals 的 1D-LUT 后处理教程：在 WGSL 后处理管线中，将亮度、对比度、色相、饱和度、明度、双色调等参数打包进 uniform buffer，并通过 1D 查找表配合线性采样完成色彩分级，包含完整的编码器与渲染 Pass 绑定代码。",
     "image": "https://webgpufundamentals.org/webgpu/lessons/screenshots/webgpu-1dlut_en.jpg",
@@ -1486,7 +1487,8 @@
       "3D LUT",
       "后处理",
       "调色",
-      "纹理采样"
+      "纹理采样",
+      "色彩查找表"
     ],
     "summary": "WebGPU Fundamentals 的 3D-LUT 后处理教程：在 postProcess 中把亮度、对比度与 lutAmount 写入 uniform buffer，加载 Adobe .cube（通常 33×33×33）作为 3D 纹理，经 lut-reader.js 解析并支持拖放，在后处理 Pass 中完成色彩分级查找。",
     "image": "https://webgpufundamentals.org/webgpu/lessons/screenshots/webgpu-3dlut_en.jpg",
