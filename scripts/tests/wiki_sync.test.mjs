@@ -114,3 +114,19 @@ test('ordinary AI updates and unchanged reviewed articles are not blocked',()=>{
  const r=protectSnapshot([reviewed,other],[reviewed,fresh]);
  assert.deepEqual(r.entries,[reviewed,fresh]);assert.deepEqual(r.preserved,[]);
 });
+
+
+test('two LUT lookup aliases survive metadata refresh without freezing categories or other tags',()=>{
+ const ids=['webgpufundamentals-org-webgpu-lessons-webgpu-1dlut-html-bb34d8618b','webgpufundamentals-org-webgpu-lessons-webgpu-3dlut-html-bb884a97e1'];
+ const tag='\u8272\u5f69\u67e5\u627e\u8868';
+ const old=[...ids,'ordinary'].map(id=>({...item(id),category:'previous',tags:['previous',tag]}));
+ const incoming=old.map(e=>({...e,category:'refreshed',tags:['new']}));
+ const r=protectSnapshot(old,incoming);
+ assert.deepEqual(r.preserved,ids);
+ assert.deepEqual(r.entries,incoming.map(e=>ids.includes(e.id)?{...e,tags:['new',tag]}:e));
+ assert.deepEqual(protectSnapshot(r.entries,r.entries).entries,r.entries);
+ assert.deepEqual(protectSnapshot(r.entries,r.entries).preserved,[]);
+ const match=entries=>entries.filter(e=>[e.title,e.category,e.summary,e.content,e.tags.join(' '),e.sourceTitle].join(' ').toLowerCase().includes(tag)).map(e=>e.id);
+ assert.deepEqual(match(incoming),[]);
+ assert.deepEqual(match(r.entries),ids);
+});

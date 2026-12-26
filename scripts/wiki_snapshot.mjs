@@ -4,6 +4,9 @@ import crypto from 'node:crypto';
 export const AI_FIELDS = ['summary','content','quality','aiModel','aiUpdatedAt'];
 // The five reviewed tutorials preserve their approved text during unattended AI collection.
 export const REVIEWED_WIKI_IDS = new Set(['webgpufundamentals-org-webgpu-lessons-webgpu-1dlut-html-bb34d8618b', 'webgpufundamentals-org-webgpu-lessons-webgpu-3dlut-html-bb884a97e1', 'webgpufundamentals-org-webgpu-lessons-webgpu-bind-group-layouts-html-e374027a5c', 'webgpufundamentals-org-webgpu-lessons-webgpu-camera-controls-html-d8bcee04a7', 'webgpufundamentals-org-webgpu-lessons-webgpu-compatibility-mode-html-8c8a8654ed']);
+// Keep a reviewed Chinese lookup alias without freezing categories or other tags.
+const LUT_ALIAS_IDS = new Set(['webgpufundamentals-org-webgpu-lessons-webgpu-1dlut-html-bb34d8618b','webgpufundamentals-org-webgpu-lessons-webgpu-3dlut-html-bb884a97e1']);
+const LUT_ALIAS = '\u8272\u5f69\u67e5\u627e\u8868';
 const nonempty = x => typeof x === 'string' && x.trim().length > 0;
 export function validateSnapshot(entries, label='snapshot') {
   if (!Array.isArray(entries) || entries.length === 0) throw new Error(label + ': empty or invalid array');
@@ -43,6 +46,10 @@ export function protectSnapshot(previous, incoming) {
     const regression=prior.quality==='ai-draft' && (e.quality!=='ai-draft' || e.summary.length < prior.summary.length*0.6 || e.content.length < prior.content.length*0.8);
     const reviewedRewrite=prior.quality==='ai-draft' && REVIEWED_WIKI_IDS.has(e.id) && AI_FIELDS.some(key=>e[key]!==prior[key]);
     if (regression || reviewedRewrite) { for(const key of AI_FIELDS) e[key]=prior[key]; preserved.push(e.id); }
+    if (LUT_ALIAS_IDS.has(e.id) && Array.isArray(prior.tags) && prior.tags.includes(LUT_ALIAS) && Array.isArray(e.tags) && !e.tags.includes(LUT_ALIAS)) {
+      e.tags=[...e.tags,LUT_ALIAS];
+      if (!preserved.includes(e.id)) preserved.push(e.id);
+    }
     return e;
   });
   // Explicit source removal now needs human review, never an implicit fetch/config failure.
