@@ -130,3 +130,23 @@ test('two LUT lookup aliases survive metadata refresh without freezing categorie
  assert.deepEqual(match(incoming),[]);
  assert.deepEqual(match(r.entries),ids);
 });
+
+test('Godot version-specific sentence survives enrichment without freezing other fields',()=>{
+ const id='godotengine-org-article-dev-snapshot-godot-4-9-dev-1-be71d11777';
+ const scope="Godot 4.9 dev 1 中仅新建项目默认启用独立渲染线程；既有项目不会自动更改，可在项目设置中手动开启。";
+ const prior={...item(id),summary:'prior '+scope,content:'prior body '+scope,category:'old'};
+ const candidate={...prior,summary:'next summary with updated rendering details',content:'next body with refreshed CPU-bound testing and renderer description',category:'updated',tags:['new']};
+ const r=protectSnapshot([prior,item('normal')],[candidate,item('normal')]);
+ assert.deepEqual(r.preserved,[id]);
+ assert.deepEqual(r.entries[0],{...candidate,summary:candidate.summary+' '+scope,content:candidate.content+' '+scope});
+ assert.deepEqual(r.entries[1],item('normal'));
+ assert.deepEqual(protectSnapshot(r.entries,r.entries).entries,r.entries);
+ assert.deepEqual(protectSnapshot(r.entries,r.entries).preserved,[]);
+ // A short candidate must still be rejected by the unchanged generic protection.
+ const short={...r.entries[0],summary:'too short'};
+ assert.deepEqual(protectSnapshot(r.entries,[short,item('normal')]).entries[0],r.entries[0]);
+ // Exercise the dedicated scope branch with a summary above the existing 60% floor.
+ const one={...r.entries[0],summary:'newest detailed rendering thread analysis for CPU-bound projects, profiling steps and known limitations with frame pacing'};
+ const x=protectSnapshot(r.entries,[one,item('normal')]);
+ assert.deepEqual(x.entries[0],{...one,summary:one.summary+' '+scope});
+});

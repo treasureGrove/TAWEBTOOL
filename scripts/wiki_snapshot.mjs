@@ -7,6 +7,9 @@ export const REVIEWED_WIKI_IDS = new Set(['webgpufundamentals-org-webgpu-lessons
 // Keep a reviewed Chinese lookup alias without freezing categories or other tags.
 const LUT_ALIAS_IDS = new Set(['webgpufundamentals-org-webgpu-lessons-webgpu-1dlut-html-bb34d8618b','webgpufundamentals-org-webgpu-lessons-webgpu-3dlut-html-bb884a97e1']);
 const LUT_ALIAS = '\u8272\u5f69\u67e5\u627e\u8868';
+// Preserve the reviewed version-specific default scope for this stable Godot article.
+const GODOT_SCOPE_ID = "godotengine-org-article-dev-snapshot-godot-4-9-dev-1-be71d11777";
+const GODOT_SCOPE = "Godot 4.9 dev 1 \u4e2d\u4ec5\u65b0\u5efa\u9879\u76ee\u9ed8\u8ba4\u542f\u7528\u72ec\u7acb\u6e32\u67d3\u7ebf\u7a0b\uff1b\u65e2\u6709\u9879\u76ee\u4e0d\u4f1a\u81ea\u52a8\u66f4\u6539\uff0c\u53ef\u5728\u9879\u76ee\u8bbe\u7f6e\u4e2d\u624b\u52a8\u5f00\u542f\u3002";
 const nonempty = x => typeof x === 'string' && x.trim().length > 0;
 export function validateSnapshot(entries, label='snapshot') {
   if (!Array.isArray(entries) || entries.length === 0) throw new Error(label + ': empty or invalid array');
@@ -49,6 +52,14 @@ export function protectSnapshot(previous, incoming) {
     if (LUT_ALIAS_IDS.has(e.id) && Array.isArray(prior.tags) && prior.tags.includes(LUT_ALIAS) && Array.isArray(e.tags) && !e.tags.includes(LUT_ALIAS)) {
       e.tags=[...e.tags,LUT_ALIAS];
       if (!preserved.includes(e.id)) preserved.push(e.id);
+    }
+    if (e.id===GODOT_SCOPE_ID) {
+      for (const key of ['summary','content']) {
+        if (typeof prior[key]==='string' && prior[key].includes(GODOT_SCOPE) && !e[key].includes(GODOT_SCOPE)) {
+          e[key]=e[key].trimEnd()+' '+GODOT_SCOPE;
+          if (!preserved.includes(e.id)) preserved.push(e.id);
+        }
+      }
     }
     return e;
   });
